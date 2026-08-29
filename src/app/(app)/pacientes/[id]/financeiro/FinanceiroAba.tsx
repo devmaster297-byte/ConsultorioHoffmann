@@ -114,16 +114,23 @@ function ModalRegistrarPagamento({
   const [erro, setErro] = useState<string | null>(null)
 
   // FIX: buscar lançamento por prefixo "[orc:UUID]" na descrição — lookup exato por ID
-  async function getOuCriarLancamento(): Promise<string | null> {
+  async function getOuCriarLancamento(): Promise<string | { multiplo: true } | null> {
     const prefixo = ORC_PREFIX(orcamento.id)
 
-    // Busca primeiro pela FK orcamento_id — ela é preenchida por QUALQUER
-    // fluxo que cria lançamento (parcelamento formal em /financeiro/lancamento,
-    // avulso, este daqui), então acha um lançamento independente de qual tela
-    // o criou. Antes, essa busca olhava só o texto da descrição, e por isso
-    // não enxergava lançamento criado por outro fluxo — criava um segundo do
-    // zero. Só cai pra busca por texto em registros antigos, de antes da FK
-    // existir.
+    // Busca pela FK orcamento_id — ela é preenchida por QUALQUER fluxo que
+    // cria lançamento (parcelamento formal em /financeiro/lancamento,
+    // avulso, este daqui), então acha um lançamento independente de qual
+    // tela o criou. Antes, essa busca olhava só o texto da descrição, e
+    // por isso não enxergava lançamento criado por outro fluxo — criava um
+    // segundo do zero. A busca por texto cobre registros antigos, de antes
+    // da FK existir. As duas buscas rodam sem limit e os ids são
+    // unificados: um orçamento pode ter mais de um lançamento (ex.:
+    // "ajuste de valor" criado à parte) e, nesse caso, NÃO se escolhe um
+    // silenciosamente nem se cria outro — retorna { multiplo: true } e
+    // registra o caso, e a UI mostra uma mensagem explicando que o
+    // orçamento precisa ser revisado antes de receber pagamentos. O
+    // orçamento precisa ser reconciliado antes de receber novos
+    // pagamentos (ver diagnostico-pagamentos.md, caso Claudineia).
     const { data: porFk } = await supabase
       .from('financeiro_lancamentos')
       .select('id')
@@ -132,24 +139,27 @@ function ModalRegistrarPagamento({
       .eq('tipo', 'receita')
       .eq('orcamento_id', orcamento.id)
       .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
 
-    let existente = porFk as { id: string } | null
+    const { data: porDescricao } = await supabase
+      .from('financeiro_lancamentos')
+      .select('id')
+      .eq('clinica_id', clinicaId)
+      .eq('paciente_id', pacienteId)
+      .eq('tipo', 'receita')
+      .ilike('descricao', `${prefixo}%`)
+      .order('created_at', { ascending: false })
 
-    if (!existente) {
-      const { data: porDescricao } = await supabase
-        .from('financeiro_lancamentos')
-        .select('id')
-        .eq('clinica_id', clinicaId)
-        .eq('paciente_id', pacienteId)
-        .eq('tipo', 'receita')
-        .ilike('descricao', `${prefixo}%`)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-      existente = porDescricao as { id: string } | null
+    const ids = [...new Set([
+      ...((porFk ?? []) as { id: string }[]).map((r) => r.id),
+      ...((porDescricao ?? []) as { id: string }[]).map((r) => r.id),
+    ])]
+
+    if (ids.length > 1) {
+      console.error('[FinanceiroAba] orçamento com mais de um lançamento — pagamento bloqueado até reconciliar', { orcamentoId: orcamento.id, lancamentoIds: ids })
+      return { multiplo: true }
     }
+
+    const existente = ids.length === 1 ? { id: ids[0] } : null
 
     if (existente) {
       const lancId = existente.id
@@ -197,12 +207,18 @@ function ModalRegistrarPagamento({
     setSalvando(true)
     setErro(null)
 
-    const lancamentoId = await getOuCriarLancamento()
-    if (!lancamentoId) {
+    const resultadoLanc = await getOuCriarLancamento()
+    if (!resultadoLanc) {
       setErro('Erro ao preparar cobrança. Tente novamente.')
       setSalvando(false)
       return
     }
+    if (typeof resultadoLanc === 'object' && 'multiplo' in resultadoLanc) {
+      setErro('Este orçamento tem mais de um lançamento e precisa ser revisado no financeiro antes de receber pagamentos.')
+      setSalvando(false)
+      return
+    }
+    const lancamentoId = resultadoLanc
 
     const resultado = await registrarPagamentoPaciente({
       clinicaId, pacienteId, lancamentoId,
@@ -237,10 +253,10 @@ function ModalRegistrarPagamento({
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           {/* Resumo */}
-          <div className="rounded-xl bg-blue-50 px-4 py-3 flex justify-between items-center">
+ <div className="rounded-xl bg-hf-gold-pale px-4 py-3 flex justify-between items-center">
             <div>
-              <p className="text-xs text-blue-500 font-medium">Total do orçamento</p>
-              <p className="text-base font-bold text-blue-800">{formatarMoeda(orcamento.valor_total)}</p>
+ <p className="text-xs text-hf-gold-dark font-medium">Total do orçamento</p>
+ <p className="text-base font-bold text-hf-black">{formatarMoeda(orcamento.valor_total)}</p>
             </div>
             <div className="text-right">
               <p className="text-xs text-red-400 font-medium">Saldo pendente</p>
@@ -257,12 +273,12 @@ function ModalRegistrarPagamento({
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400">R$</span>
               <input type="number" step="0.01" min="0.01" value={valor}
                 onChange={(e) => setValor(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3.5 text-base font-bold text-gray-900 focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3.5 text-base font-bold text-gray-900 focus:border-hf-gold focus:outline-none"
               />
             </div>
             <button type="button"
               onClick={() => setValor(valor_pendente.toFixed(2))}
-              className="mt-1 text-xs text-blue-600 font-medium"
+ className="mt-1 text-xs text-hf-gold-dark font-medium"
             >
               Usar total pendente ({formatarMoeda(valor_pendente)})
             </button>
@@ -278,20 +294,20 @@ function ModalRegistrarPagamento({
                 <button key={d.key} type="button" onClick={() => setDentistaKey(d.key as 'rosieli' | 'eduardo' | 'pamela')}
                   className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 transition-all ${
                     dentistaKey === d.key
-                      ? 'border-blue-500 bg-blue-50 font-semibold'
+ ? 'border-hf-gold bg-hf-gold-pale font-semibold'
                       : 'border-gray-200 bg-white'
                   }`}
                 >
                   <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                    dentistaKey === d.key ? 'bg-blue-500 text-white' : d.cor.split(' ').slice(0,2).join(' ')
+ dentistaKey === d.key ? 'bg-hf-black text-white' : d.cor.split(' ').slice(0,2).join(' ')
                   }`}>
                     {d.initials}
                   </div>
-                  <span className={`text-xs ${dentistaKey === d.key ? 'text-blue-800' : 'text-gray-600'}`}>
+ <span className={`text-xs ${dentistaKey === d.key ? 'text-hf-gold-dark' : 'text-gray-600'}`}>
                     {d.nome}
                   </span>
                   {dentistaKey === d.key && (
-                    <span className="ml-auto text-blue-500 text-sm">✓</span>
+ <span className="ml-auto text-hf-gold text-sm">✓</span>
                   )}
                 </button>
               ))}
@@ -307,12 +323,12 @@ function ModalRegistrarPagamento({
               {FORMAS.map((f) => (
                 <button key={f.id} type="button" onClick={() => setForma(f.id)}
                   className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 px-1 transition-all ${
-                    forma === f.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+ forma === f.id ? 'border-hf-gold bg-hf-gold-pale' : 'border-gray-200'
                   }`}
                 >
                   <span className="text-xl">{f.emoji}</span>
                   <span className={`text-xs font-medium text-center leading-tight ${
-                    forma === f.id ? 'text-blue-700' : 'text-gray-600'
+ forma === f.id ? 'text-hf-gold-dark' : 'text-gray-600'
                   }`}>{f.label}</span>
                 </button>
               ))}
@@ -326,7 +342,7 @@ function ModalRegistrarPagamento({
             </label>
             <input type="date" value={data} max={hoje}
               onChange={(e) => setData(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
             />
           </div>
 
@@ -337,7 +353,7 @@ function ModalRegistrarPagamento({
             </label>
             <input type="text" placeholder="Ex: Entrada, parcela 1/3..."
               value={observacao} onChange={(e) => setObservacao(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
             />
           </div>
 
@@ -351,10 +367,10 @@ function ModalRegistrarPagamento({
           style={{ paddingBottom: 'max(2rem, calc(env(safe-area-inset-bottom) + 1rem))' }}
         >
           <button type="button" onClick={onFechar}
-            className="rounded-xl bg-gray-100 py-3.5 text-sm font-semibold text-gray-700 active:bg-gray-200"
+ className="btn-secondary rounded-xl py-3.5 text-sm font-semibold"
           >Cancelar</button>
           <button type="button" onClick={handleSalvar} disabled={salvando}
-            className="rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white disabled:opacity-50 active:bg-blue-700"
+ className="rounded-xl btn-primary py-3.5 text-sm font-semibold text-white disabled:opacity-50"
           >{salvando ? 'Salvando...' : '✓ Registrar'}</button>
         </div>
       </div>
@@ -381,7 +397,7 @@ function ModalConfirmarExclusao({
           className="w-full rounded-xl bg-red-600 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
         >{carregando ? 'Excluindo...' : 'Sim, excluir'}</button>
         <button onClick={onCancelar}
-          className="w-full rounded-xl bg-gray-100 py-3.5 text-sm font-medium text-gray-700"
+ className="w-full rounded-xl bg-hf-100 py-3.5 text-sm font-medium text-gray-700"
         >Cancelar</button>
       </div>
     </div>
@@ -451,8 +467,12 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
     }
 
     // FIX: Lançamentos buscados por prefixo do orçamento na descrição
-    // Monta um mapa: orcamento_id → lancamento
-    const lancPorOrcId: Record<string, { id: string; descricao: string; valor_total: number }> = {}
+    // Monta um mapa: orcamento_id → LISTA de lançamentos. Um orçamento pode
+    // ter mais de um lançamento (ex.: "ajuste de valor" criado à parte) —
+    // antes o mapa guardava um só (o último vencia) e o saldo contava só o
+    // pago dele. O vínculo é a coluna orcamento_id quando preenchida, com
+    // o prefixo da descrição como fallback (registros antigos).
+    const lancsPorOrcId: Record<string, Array<{ id: string; descricao: string; valor_total: number; orcamento_id: string | null }>> = {}
     const lancPagoMap: Record<string, number> = {}
     const pagamentosColetados: Pagamento[] = []
 
@@ -461,19 +481,20 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
     // fazia os pagamentos avulsos serem completamente ignorados quando não havia orçamentos.
     const { data: lancsRaw } = await supabase
       .from('financeiro_lancamentos')
-      .select('id, descricao, valor_total')
+      .select('id, descricao, valor_total, orcamento_id')
       .eq('clinica_id', clinicaId)
       .eq('paciente_id', pacienteId)
       .eq('tipo', 'receita')
       .order('created_at', { ascending: false })
 
-    const lancsDB = (lancsRaw ?? []) as Array<{ id: string; descricao: string; valor_total: number }>
+    const lancsDB = (lancsRaw ?? []) as Array<{ id: string; descricao: string; valor_total: number; orcamento_id: string | null }>
 
     // Separar lançamentos de orçamento (prefixo [orc:UUID]) dos avulsos
     for (const lanc of lancsDB) {
-      const orcId = extrairOrcamentoIdDaDescricao(lanc.descricao)
+      const orcId = lanc.orcamento_id ?? extrairOrcamentoIdDaDescricao(lanc.descricao)
       if (orcId) {
-        lancPorOrcId[orcId] = lanc
+        if (!lancsPorOrcId[orcId]) lancsPorOrcId[orcId] = []
+        lancsPorOrcId[orcId].push(lanc)
       }
     }
 
@@ -517,12 +538,12 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
         }
       })
 
-      // Remover de lancPorOrcId os lançamentos puramente cancelados
+      // Remover de lancsPorOrcId os lançamentos puramente cancelados
       // (sem nenhuma parcela com status diferente de 'cancelado')
-      for (const orcId of Object.keys(lancPorOrcId)) {
-        const lancId = lancPorOrcId[orcId].id
-        if (!lancComAtividade.has(lancId)) {
-          delete lancPorOrcId[orcId]
+      for (const orcId of Object.keys(lancsPorOrcId)) {
+        lancsPorOrcId[orcId] = lancsPorOrcId[orcId].filter((l) => lancComAtividade.has(l.id))
+        if (lancsPorOrcId[orcId].length === 0) {
+          delete lancsPorOrcId[orcId]
         }
       }
     }
@@ -532,17 +553,26 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
     let totalPago = 0
 
     const comSaldo: OrcamentoComSaldo[] = orcamentosCompletos.map((orc) => {
-      const lanc = lancPorOrcId[orc.id]
-      const valorPago = lanc ? (lancPagoMap[lanc.id] ?? 0) : 0
+      const lancs = lancsPorOrcId[orc.id] ?? []
+      const valorPago = lancs.reduce((acc, l) => acc + (lancPagoMap[l.id] ?? 0), 0)
+      // Total cobrado: soma do valor_total de TODOS os lançamentos do
+      // orçamento. Sem lançamento, usa o valor do orçamento (soma dos
+      // itens) — orçamento aprovado ainda não cobrado. É a mesma fórmula
+      // do registro de pagamento e de buscarSaldosOrcamentosAprovados.
+      const valorTotalCobrado = lancs.length > 0
+        ? lancs.reduce((acc, l) => acc + Number(l.valor_total), 0)
+        : orc.valor_total
       if (orc.status === 'aprovado') {
-        totalOrcado += orc.valor_total
+        totalOrcado += valorTotalCobrado
         totalPago += valorPago
       }
       return {
         orcamento: orc,
-        lancamentoId: lanc?.id ?? null,
+        // Sem um único lançamento que represente o orçamento (nenhum, ou
+        // mais de um), não há um lançamento individual para apontar.
+        lancamentoId: lancs.length === 1 ? lancs[0].id : null,
         valor_pago: valorPago,
-        valor_pendente: Math.max(0, orc.valor_total - valorPago),
+        valor_pendente: Math.max(0, valorTotalCobrado - valorPago),
       }
     })
 
@@ -605,7 +635,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
   if (carregando) {
     return (
       <div className="flex flex-col items-center justify-center py-16">
-        <div className="h-7 w-7 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+ <div className="h-7 w-7 rounded-full border-2 border-hf-gold border-t-transparent animate-spin" />
         <p className="text-xs text-gray-400 mt-3">Carregando financeiro...</p>
       </div>
     )
@@ -622,7 +652,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
           )}
         </div>
         <button onClick={carregar}
-          className="flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white active:bg-blue-700"
+ className="flex items-center gap-1.5 rounded-full btn-primary px-3 py-1.5 text-xs font-semibold text-white"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Atualizar
         </button>
@@ -631,7 +661,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
       {/* Métricas */}
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-white rounded-2xl p-3 shadow-sm text-center">
-          <p className="text-base font-bold text-blue-600">{formatarMoeda(resumo.totalOrcado)}</p>
+ <p className="text-base font-bold text-hf-gold-dark">{formatarMoeda(resumo.totalOrcado)}</p>
           <p className="text-xs text-gray-400 mt-0.5">Aprovado</p>
         </div>
         <div className="bg-white rounded-2xl p-3 shadow-sm text-center">
@@ -651,14 +681,14 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
         <div className="flex flex-1 gap-1">
           <button onClick={() => setSubAba('orcamentos')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              subAba === 'orcamentos' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-gray-200 text-gray-500 bg-white'
+ subAba === 'orcamentos' ? 'border-hf-black text-hf-gold-dark bg-hf-gold-pale' : 'border-gray-200 text-gray-500 bg-white'
             }`}
           >
             📋 Orçamentos ({orcamentos.length})
           </button>
           <button onClick={() => setSubAba('pagamentos')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              subAba === 'pagamentos' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-gray-200 text-gray-500 bg-white'
+ subAba === 'pagamentos' ? 'border-hf-black text-hf-gold-dark bg-hf-gold-pale' : 'border-gray-200 text-gray-500 bg-white'
             }`}
           >
             💳 Pagamentos ({pagamentos.length})
@@ -667,7 +697,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
 
         {subAba === 'orcamentos' && (
           <button onClick={() => router.push(`/pacientes/${pacienteId}/orcamentos`)}
-            className="flex items-center gap-1 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white active:bg-blue-700 flex-shrink-0"
+ className="flex items-center gap-1 rounded-xl btn-primary px-3 py-2 text-xs font-semibold text-white flex-shrink-0"
           >
             <Plus className="h-3.5 w-3.5" /> Novo Orçamento
           </button>
@@ -689,8 +719,12 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
               const ocs = orcamentosComSaldo.find((o) => o.orcamento.id === orc.id)
               const valorPago = ocs?.valor_pago ?? 0
               const saldo = ocs?.valor_pendente ?? orc.valor_total
-              const pctPago = orc.valor_total > 0
-                ? Math.min(100, Math.round((valorPago / orc.valor_total) * 100))
+              // Denominador = total cobrado (pago + pendente), a mesma base
+              // do valor_pendente — antes usava o valor do orçamento (soma
+              // dos itens) e podia mostrar "100% pago" com saldo pendente.
+              const totalCobrado = valorPago + saldo
+              const pctPago = totalCobrado > 0
+                ? Math.min(100, Math.round((valorPago / totalCobrado) * 100))
                 : 0
 
               return (
@@ -731,8 +765,8 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
                   {orc.status === 'aprovado' && (
                     <div className="px-4 pb-3">
                       <div className="flex items-center gap-2 mb-1">
-                        <div className="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
-                          <div className="h-full rounded-full bg-blue-500" style={{ width: `${pctPago}%` }} />
+ <div className="flex-1 h-1.5 rounded-full bg-hf-100 overflow-hidden">
+ <div className="h-full rounded-full bg-hf-gold" style={{ width: `${pctPago}%` }} />
                         </div>
                         <span className="text-xs text-gray-400">{pctPago}%</span>
                       </div>
@@ -753,7 +787,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
                       ><X className="h-4 w-4" /> Recusar</button>
                       <button
                         onClick={() => setExclusaoInfo({ tipo: 'orcamento', id: orc.id, mensagem: `Excluir orçamento de ${formatarMoeda(orc.valor_total)}?` })}
-                        className="flex items-center justify-center py-3 text-gray-400 active:bg-gray-50"
+ className="flex items-center justify-center py-3 text-gray-400 active:bg-hf-100"
                       ><Trash2 className="h-4 w-4" /></button>
                     </div>
                   )}
@@ -764,7 +798,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
                       {saldo > 0 ? (
                         <button
                           onClick={() => ocs && setModalOrcamento(ocs)}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-semibold text-blue-600 active:bg-blue-50"
+ className="flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-semibold text-hf-gold-dark active:bg-hf-gold-pale"
                         >
                           <DollarSign className="h-4 w-4" /> Registrar Pagamento
                         </button>
@@ -775,7 +809,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
                       )}
                       <button
                         onClick={() => setExclusaoInfo({ tipo: 'orcamento', id: orc.id, mensagem: `Excluir orçamento de ${formatarMoeda(orc.valor_total)}?` })}
-                        className="px-4 py-3 text-gray-400 active:bg-gray-50"
+ className="px-4 py-3 text-gray-400 active:bg-hf-100"
                       ><Trash2 className="h-4 w-4" /></button>
                     </div>
                   )}
@@ -784,11 +818,11 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
                   {orc.status === 'recusado' && (
                     <div className="border-t border-gray-100 flex divide-x divide-gray-100">
                       <button onClick={() => mudarStatusOrcamento(orc.id, 'pendente')}
-                        className="flex-1 py-3 text-sm font-medium text-gray-500 active:bg-gray-50"
+ className="flex-1 py-3 text-sm font-medium text-gray-500 active:bg-hf-100"
                       >Reabrir</button>
                       <button
                         onClick={() => setExclusaoInfo({ tipo: 'orcamento', id: orc.id, mensagem: `Excluir orçamento de ${formatarMoeda(orc.valor_total)}?` })}
-                        className="px-4 py-3 text-gray-400 active:bg-gray-50"
+ className="px-4 py-3 text-gray-400 active:bg-hf-100"
                       ><Trash2 className="h-4 w-4" /></button>
                     </div>
                   )}
@@ -814,7 +848,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
                 <div key={p.id}
                   className={`flex items-center gap-3 px-4 py-3 ${idx < pagamentos.length - 1 ? 'border-b border-gray-50' : ''}`}
                 >
-                  <div className="h-9 w-9 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0 text-lg">
+ <div className="h-9 w-9 rounded-full bg-hf-100 flex items-center justify-center flex-shrink-0 text-lg">
                     {p.forma_pagamento ? (FORMA_EMOJI[p.forma_pagamento] ?? '💵') : '💵'}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -825,7 +859,7 @@ export function FinanceiroAba({ pacienteId, clinicaId }: { pacienteId: string; c
                     </p>
                     {/* Mostra descrição do avulso (sem o prefixo [dentista]) */}
                     {!extrairOrcamentoIdDaDescricao(p.descricao_lancamento) && p.descricao_lancamento && (
-                      <p className="text-xs text-blue-500 mt-0.5 truncate">
+ <p className="text-xs text-hf-gold-dark mt-0.5 truncate">
                         {p.descricao_lancamento.replace(/^\[[a-z]+\]\s*/, '')}
                       </p>
                     )}

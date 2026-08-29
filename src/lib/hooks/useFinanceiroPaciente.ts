@@ -198,20 +198,22 @@ export async function registrarPagamentoPaciente(
     .filter((p) => p.status === 'pago')
     .reduce((acc, p) => acc + (p.valor_pago ?? p.valor), 0)
 
-  // Valor total do lançamento. Não precisa mais extrair orc_id da descrição
-  // nem recalcular nada aqui: o gatilho no banco (fn_calcular_valor_lancamento_orcamento
-  // / fn_propagar_valor_itens_orcamento) mantém valor_total sempre igual à soma
-  // de orcamento_itens, tanto na criação do lançamento quanto quando o orçamento
-  // muda depois. Antes, essa correção só acontecia aqui dentro, escondida, e só
-  // quando o saldo já parecia zerado — foi exatamente isso que mascarou a causa
-  // raiz do caso do Valdivino.
+  // Valor total do lançamento. Atenção: o gatilho no banco
+  // (fn_calcular_valor_lancamento_orcamento / fn_propagar_valor_itens_orcamento)
+  // só mantém valor_total igual à soma de orcamento_itens quando a coluna
+  // orcamento_id está preenchida E há exatamente um lançamento por
+  // orçamento — nos registros antigos isso não vale (ver
+  // diagnostico-pagamentos.md). Por isso o saldo também é validado no
+  // nível do orçamento, logo abaixo. Antes, essa correção só acontecia
+  // aqui dentro, escondida, e só quando o saldo já parecia zerado — foi
+  // exatamente isso que mascarou a causa raiz do caso do Valdivino.
   const { data: lancRaw } = await supabase
     .from('financeiro_lancamentos')
-    .select('valor_total')
+    .select('valor_total, orcamento_id, descricao')
     .eq('id', input.lancamentoId)
     .single()
 
-  const lancamento = lancRaw as { valor_total: number } | null
+  const lancamento = lancRaw as { valor_total: number; orcamento_id: string | null; descricao: string } | null
   const valorTotal = lancamento?.valor_total ?? 0
   const saldoDisponivel = Math.max(0, valorTotal - totalJaPago)
 
@@ -227,6 +229,55 @@ export async function registrarPagamentoPaciente(
     return {
       sucesso: false,
       erro: `Valor maior que o saldo pendente (${saldoDisponivel.toFixed(2)}). Nada foi registrado — confira o valor.`,
+    }
+  }
+
+  // Validação no nível do ORÇAMENTO (soma de todos os lançamentos dele).
+  // O saldo por lançamento sozinho não basta: quando um orçamento tem dois
+  // lançamentos e um deles foi pago a mais, o outro ainda mostra saldo
+  // disponível — mas o orçamento como um todo já está quitado, e aceitar o
+  // pagamento seria cobrar a mais. O vínculo é a coluna orcamento_id, com
+  // o prefixo "[orc:UUID]" da descrição como fallback (registros antigos).
+  // Sem orçamento vinculado (lançamento avulso), só vale a validação acima.
+  // Só roda a consulta extra quando há mais de um lançamento: com um só,
+  // o saldo do orçamento é igual ao do lançamento.
+  const orcamentoMatch = lancamento?.descricao?.match(/^\[orc:([a-f0-9-]{36})\]/)
+  const orcamentoId = lancamento?.orcamento_id ?? (orcamentoMatch ? orcamentoMatch[1] : null)
+
+  if (orcamentoId) {
+    const { data: lancsOrcFk } = await supabase
+      .from('financeiro_lancamentos')
+      .select('id, valor_total')
+      .eq('orcamento_id', orcamentoId)
+    const { data: lancsOrcDesc } = await supabase
+      .from('financeiro_lancamentos')
+      .select('id, valor_total')
+      .ilike('descricao', `[orc:${orcamentoId}]%`)
+
+    const valorPorLancOrc = new Map<string, number>()
+    for (const l of [...(lancsOrcFk ?? []), ...(lancsOrcDesc ?? [])] as { id: string; valor_total: number }[]) {
+      valorPorLancOrc.set(l.id, Number(l.valor_total))
+    }
+
+    if (valorPorLancOrc.size > 1) {
+      const lancIdsOrc = Array.from(valorPorLancOrc.keys())
+      const { data: parcelasOrcRaw } = await supabase
+        .from('financeiro_parcelas')
+        .select('lancamento_id, valor, valor_pago, status')
+        .in('lancamento_id', lancIdsOrc)
+
+      const totalPagoOrc = ((parcelasOrcRaw ?? []) as { lancamento_id: string; valor: number; valor_pago: number | null; status: string }[])
+        .filter((p) => p.status === 'pago')
+        .reduce((acc, p) => acc + (p.valor_pago ?? p.valor), 0)
+      const valorTotalOrc = Array.from(valorPorLancOrc.values()).reduce((acc, v) => acc + v, 0)
+      const saldoOrcamento = Math.max(0, valorTotalOrc - totalPagoOrc)
+
+      if (input.valor > saldoOrcamento + 0.01) {
+        return {
+          sucesso: false,
+          erro: `Valor maior que o saldo pendente (${saldoOrcamento.toFixed(2)}). Nada foi registrado — confira o valor.`,
+        }
+      }
     }
   }
 
@@ -251,7 +302,13 @@ export async function registrarPagamentoPaciente(
       forma_pagamento: input.formaPagamento || null,
     })
 
-  if (error) return { sucesso: false, erro: 'Erro ao registrar pagamento' }
+  if (error) {
+    // Devolve o detalhe do erro para diagnóstico: o sintoma "pagamento não
+    // registra" era invisível porque o erro vinha genérico. A mensagem
+    // aparece no modal de pagamento; não inclui dados do paciente.
+    console.error('[registrarPagamentoPaciente] falha no insert da parcela', error)
+    return { sucesso: false, erro: `Erro ao registrar pagamento: ${error.message} (código ${error.code ?? '?'})` }
+  }
 
   // Mantém num_parcelas em sincronia com a contagem real de parcelas do lançamento
   await supabase
