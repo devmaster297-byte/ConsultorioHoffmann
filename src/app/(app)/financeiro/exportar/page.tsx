@@ -49,9 +49,9 @@ export default function ExportarPage() {
   )
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>
@@ -134,8 +134,8 @@ export default function ExportarPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 border border-blue-100">
-            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-700">EC</div>
+ <div className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 border border-blue-100">
+ <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-700">EC</div>
             <div>
               <p className="text-sm font-semibold text-gray-900">Aba: Dr. Eduardo</p>
               <p className="text-xs text-gray-400">Todos os pacientes com lançamentos atribuídos a ele</p>

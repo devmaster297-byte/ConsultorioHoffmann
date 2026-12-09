@@ -69,8 +69,13 @@ export interface Inadimplente {
 // existe como linha em `financeiro_parcelas`. Todas as telas que somam "pendente"
 // consultando apenas `financeiro_parcelas` (Dashboard, Parcelas, Inadimplentes,
 // status do paciente) ignoram esse saldo. Esta função recalcula esse saldo a
-// partir de `orcamentos` + `orcamento_itens`, do mesmo jeito que já é feito
-// (corretamente) na aba "Orçamentos" do dashboard financeiro.
+// partir dos lançamentos do orçamento (soma do `valor_total` de todos os
+// lançamentos menos a soma do pago de todos eles) — a mesma fórmula que o
+// registro de pagamento usa para validar. Para orçamentos aprovados que
+// ainda não têm nenhum lançamento, usa a soma de `orcamento_itens`.
+// Antes, o saldo vinha só da soma dos itens e só do pago de UM lançamento
+// (o último vencia no mapa), o que divergia do registro — caso Claudineia,
+// ver diagnostico-pagamentos.md.
 export interface SaldoOrcamentoPendente {
   paciente_id: string
   orcamento_id: string
@@ -101,6 +106,8 @@ export async function buscarSaldosOrcamentosAprovados(
 
   const orcIds = orcs.map((o) => o.id)
 
+  // Soma dos itens por orçamento — usada SÓ como fallback para orçamentos
+  // sem nenhum lançamento (nada cobrado ainda). Não é mais a base do saldo.
   const { data: itensRaw } = await supabase
     .from('orcamento_itens')
     .select('orcamento_id, valor')
@@ -111,23 +118,33 @@ export async function buscarSaldosOrcamentosAprovados(
     valorPorOrc[item.orcamento_id] = (valorPorOrc[item.orcamento_id] ?? 0) + Number(item.valor)
   }
 
-  // Lançamentos de receita desses pacientes — usados para achar o vínculo
-  // via prefixo "[orc:UUID]" gravado na descrição (mesma lógica do resto do app)
+  // Lançamentos de receita desses pacientes. O vínculo com o orçamento é a
+  // coluna orcamento_id quando preenchida, com o prefixo "[orc:UUID]" da
+  // descrição como fallback (registros antigos, de antes da FK existir).
+  // Um orçamento pode ter mais de um lançamento (ex.: "ajuste de valor"
+  // criado à parte) — por isso o mapa guarda a LISTA de lançamentos por
+  // orçamento, e o saldo soma TODOS eles. Antes, o mapa guardava um só
+  // lançamento por orçamento (o último vencia) e o saldo usava a soma dos
+  // itens, o que divergia do registro de pagamento — caso Claudineia, ver
+  // diagnostico-pagamentos.md.
   const pacIdsUnicos = [...new Set(orcs.map((o) => o.paciente_id))]
   const { data: lancsRaw } = await supabase
     .from('financeiro_lancamentos')
-    .select('id, descricao, paciente_id')
+    .select('id, descricao, paciente_id, orcamento_id, valor_total')
     .eq('clinica_id', clinicaId)
     .eq('tipo', 'receita')
     .in('paciente_id', pacIdsUnicos)
 
-  const lancPorOrc: Record<string, string> = {}
-  for (const l of (lancsRaw ?? []) as { id: string; descricao: string }[]) {
+  const lancsPorOrc: Record<string, Array<{ id: string; valor_total: number }>> = {}
+  for (const l of (lancsRaw ?? []) as { id: string; descricao: string; orcamento_id: string | null; valor_total: number }[]) {
     const m = l.descricao.match(/^\[orc:([a-f0-9-]{36})\]/)
-    if (m) lancPorOrc[m[1]] = l.id
+    const orcId = l.orcamento_id ?? (m ? m[1] : null)
+    if (!orcId) continue
+    if (!lancsPorOrc[orcId]) lancsPorOrc[orcId] = []
+    lancsPorOrc[orcId].push({ id: l.id, valor_total: Number(l.valor_total) })
   }
 
-  const lancIds = Object.values(lancPorOrc)
+  const lancIds = Object.values(lancsPorOrc).flat().map((l) => l.id)
   const pagoPorLanc: Record<string, number> = {}
   if (lancIds.length > 0) {
     const { data: parcelasRaw } = await supabase
@@ -142,9 +159,15 @@ export async function buscarSaldosOrcamentosAprovados(
 
   const resultado: SaldoOrcamentoPendente[] = []
   for (const o of orcs) {
-    const valorTotal = valorPorOrc[o.id] ?? 0
-    const lancId = lancPorOrc[o.id]
-    const valorPago = lancId ? (pagoPorLanc[lancId] ?? 0) : 0
+    const lancs = lancsPorOrc[o.id] ?? []
+    // Saldo = soma do valor_total de TODOS os lançamentos do orçamento
+    // menos a soma do pago de todos eles. Sem lançamentos, usa a soma dos
+    // itens (orçamento aprovado ainda não cobrado) — sem isso, orçamentos
+    // aprovados sem pagamento sumiriam da lista de pendentes.
+    const valorTotal = lancs.length > 0
+      ? lancs.reduce((acc, l) => acc + l.valor_total, 0)
+      : (valorPorOrc[o.id] ?? 0)
+    const valorPago = lancs.reduce((acc, l) => acc + (pagoPorLanc[l.id] ?? 0), 0)
     const saldo = Number((valorTotal - valorPago).toFixed(2))
     if (saldo > 0.01) {
       resultado.push({
@@ -277,6 +300,34 @@ export function useFinanceiro(clinicaId: string, mes?: string) {
 }
 
 // ─── Inadimplentes ────────────────────────────────────────────────────────────
+// CORREÇÃO (2026-12-08, caso Karollayne — ver "C5" em
+// diagnostico-pagamentos.md): a versão anterior somava DUAS fontes por
+// paciente — saldos de parcelas em aberto (pendente/pago_parcial/vencido)
+// MAIS o saldo de orçamentos aprovados de
+// buscarSaldosOrcamentosAprovados. Para um orçamento que já tem lançamento
+// com parcelas em aberto, a mesma dívida aparecia nas duas: a parcela
+// vencida de R$ 150 + o saldo do orçamento de R$ 600 = R$ 750 mostrados
+// para uma dívida de R$ 600.
+//
+// Agora o total em aberto de cada paciente vem de UMA só fórmula (a mesma
+// da correção de pagamentos):
+//   • por orçamento aprovado: Σ valor_total de TODOS os lançamentos do
+//     orçamento − Σ pago de TODOS eles (é o que
+//     buscarSaldosOrcamentosAprovados já calcula; sem lançamento, a soma
+//     dos itens);
+//   • por lançamento avulso (sem orçamento aprovado): valor_total − pago.
+// Uma parcela em aberto de um lançamento já contado no saldo do orçamento
+// NÃO entra de novo no total. A lista de `parcelas` só reflete o que
+// compõe o saldo: as parcelas reais em aberto mais, quando parte do saldo
+// não tem parcela que a represente, UMA entrada sintética com o restante
+// (nunca o saldo inteiro junto com as parcelas — era isso que duplicava).
+// Parcelas em aberto de lançamentos já quitados (saldo 0) são resíduo do
+// desenho do registro de pagamento — que cria uma parcela paga nova sem
+// dar baixa na original — e NÃO mantêm o paciente na lista.
+//
+// O vínculo lançamento ↔ orçamento é o mesmo das outras telas:
+// orcamento_id (coluna) com o prefixo "[orc:UUID]" da descrição como
+// fallback (registros antigos).
 
 export function useInadimplentes(clinicaId: string) {
   const [inadimplentes, setInadimplentes] = useState<Inadimplente[]>([])
@@ -288,163 +339,218 @@ export function useInadimplentes(clinicaId: string) {
 
     const supabase = createClient()
 
-    // CORREÇÃO: mesmo bug dos cards zerados — buscávamos todos os lançamentos
-    // da clínica (700+) e usávamos os IDs num .in() sobre parcelas, gerando
-    // URLs de 28 KB que o PostgREST descarta silenciosamente.
-    // Agora: parcelas primeiro por clinica_id, lançamentos depois só dos IDs necessários.
+    // 1. Saldos por orçamento aprovado — fórmula unificada, reaproveitada
+    // de buscarSaldosOrcamentosAprovados (não recalculada aqui).
+    const saldosOrcamentos = await buscarSaldosOrcamentosAprovados(clinicaId)
+    const saldoPorOrc: Record<string, SaldoOrcamentoPendente> = {}
+    for (const s of saldosOrcamentos) saldoPorOrc[s.orcamento_id] = s
 
-    // 1. Parcelas com saldo em aberto (filtro direto por clinica_id)
-    const { data: parcelasRaw } = await supabase
-      .from('financeiro_parcelas')
-      .select('*')
+    // 2. TODOS os orçamentos aprovados (inclusive os quitados, com saldo
+    // 0): um lançamento vinculado a um orçamento aprovado quitado NÃO é
+    // avulso — sem esta lista ele seria contado de novo como avulso.
+    const { data: orcsAprovRaw } = await supabase
+      .from('orcamentos')
+      .select('id, paciente_id')
       .eq('clinica_id', clinicaId)
-      .in('status', ['pendente', 'pago_parcial', 'vencido'])
-      .order('data_vencimento')
+      .eq('status', 'aprovado')
+    const orcAprovadoIds = new Set(
+      ((orcsAprovRaw ?? []) as { id: string }[]).map((o) => o.id)
+    )
 
-    const parcelas = (parcelasRaw ?? []) as unknown as ParcelaRow[]
+    // 3. TODOS os lançamentos de receita da clínica com paciente
+    // (consulta direta por clinica_id — sem .in() de IDs, que estourava
+    // a URL com 700+ lançamentos).
+    const { data: lancsRaw } = await supabase
+      .from('financeiro_lancamentos')
+      .select('id, descricao, paciente_id, orcamento_id, valor_total, created_at')
+      .eq('clinica_id', clinicaId)
+      .eq('tipo', 'receita')
+      .not('paciente_id', 'is', null)
+    const lancs = (lancsRaw ?? []) as {
+      id: string
+      descricao: string
+      paciente_id: string
+      orcamento_id: string | null
+      valor_total: number
+      created_at: string
+    }[]
+    const lancPorId: Record<string, (typeof lancs)[number]> = {}
+    for (const l of lancs) lancPorId[l.id] = l
 
-    // 2. Buscar somente os lançamentos de receita referenciados pelas parcelas
-    const lancIdsPendentes = [...new Set(parcelas.map((p) => p.lancamento_id))]
-    let lancMap: Record<string, LancamentoRow> = {}
-    if (lancIdsPendentes.length > 0) {
-      const { data: lancamentosRaw } = await supabase
-        .from('financeiro_lancamentos')
-        .select('id, descricao, paciente_id, atendimento_id, tipo, valor_total')
-        .in('id', lancIdsPendentes)
-        .eq('tipo', 'receita')
-        .not('paciente_id', 'is', null)
-      const lancamentos = (lancamentosRaw ?? []) as unknown as LancamentoRow[]
-      lancMap = Object.fromEntries(lancamentos.map((l) => [l.id, l]))
+    // Vínculo lançamento ↔ orçamento — mesma regra de
+    // buscarSaldosOrcamentosAprovados e de FinanceiroAba.tsx.
+    const resolverOrcId = (l: { orcamento_id: string | null; descricao: string }): string | null => {
+      if (l.orcamento_id) return l.orcamento_id
+      const m = l.descricao.match(/^\[orc:([a-f0-9-]{36})\]/)
+      return m ? m[1] : null
     }
 
-    // 3. Enriquecer parcelas com lançamento
-    const comLancamento: ParcelaComLancamento[] = parcelas
-      .filter((p) => !!lancMap[p.lancamento_id])
-      .map((p) => {
-        const lanc = lancMap[p.lancamento_id]
-        return {
-          ...p,
-          lancamento: {
-            id: lanc.id,
-            descricao: lanc.descricao,
-            tipo: lanc.tipo,
-            paciente_id: lanc.paciente_id ?? null,
-            atendimento_id: lanc.atendimento_id ?? null,
-          },
-          paciente_nome: null,
-        }
+    // 4. TODAS as parcelas da clínica (uma só consulta por clinica_id,
+    // ordenadas por vencimento): servem para o pago dos avulsos e para
+    // a lista de em aberto.
+    const { data: parcelasRaw } = await supabase
+      .from('financeiro_parcelas')
+      .select('id, lancamento_id, clinica_id, numero, valor, valor_pago, data_vencimento, data_pagamento, status, forma_pagamento')
+      .eq('clinica_id', clinicaId)
+      .order('data_vencimento')
+    const todasParcelas = (parcelasRaw ?? []) as unknown as ParcelaRow[]
+
+    // Pago por lançamento (só status 'pago'; valor_pago nunca é NULL
+    // nelas — Q3 — mas o ?? 0 protege se um dia for).
+    const pagoPorLanc: Record<string, number> = {}
+    for (const p of todasParcelas) {
+      if (p.status !== 'pago') continue
+      pagoPorLanc[p.lancamento_id] = (pagoPorLanc[p.lancamento_id] ?? 0) + (p.valor_pago ?? 0)
+    }
+
+    // 5. Saldo dos avulsos: lançamento sem vínculo com orçamento
+    // aprovado. Inclui os vinculados a orçamentos NÃO aprovados (a
+    // cobrança existe mesmo sem aprovação) — antes eles entravam pela
+    // fonte das parcelas em aberto; agora entram uma só vez, no nível
+    // do lançamento.
+    const saldoAvulsoPorLanc: Record<string, number> = {}
+    for (const l of lancs) {
+      const orcId = resolverOrcId(l)
+      if (orcId && orcAprovadoIds.has(orcId)) continue
+      const saldo = Number((Number(l.valor_total) - (pagoPorLanc[l.id] ?? 0)).toFixed(2))
+      if (saldo > 0.01) saldoAvulsoPorLanc[l.id] = saldo
+    }
+
+    // 6. Totais por paciente: saldos dos orçamentos + saldos dos avulsos.
+    const totalPorPac: Record<string, number> = {}
+    for (const s of saldosOrcamentos) {
+      totalPorPac[s.paciente_id] = Number(((totalPorPac[s.paciente_id] ?? 0) + s.saldo).toFixed(2))
+    }
+    for (const [lancId, saldo] of Object.entries(saldoAvulsoPorLanc)) {
+      const pacId = lancPorId[lancId].paciente_id
+      totalPorPac[pacId] = Number(((totalPorPac[pacId] ?? 0) + saldo).toFixed(2))
+    }
+
+    // 7. Lista do que compõe o saldo. Só entram parcelas em aberto de
+    // lançamentos com saldo positivo (de orçamento ou avulso) — parcela
+    // em aberto de lançamento quitado é resíduo e não conta.
+    const parcelasAbertas = todasParcelas.filter(
+      (p) => p.status === 'pendente' || p.status === 'pago_parcial' || p.status === 'vencido'
+    )
+    const parcelasEnriquecidas = await enriquecerParcelas(parcelasAbertas, clinicaId)
+
+    // Saldo em aberto por parcela (valor − valor_pago), agrupado por
+    // orçamento (para o resto sintético) e por lançamento (idem).
+    const abertoPorOrc: Record<string, number> = {}
+    const abertoPorLanc: Record<string, number> = {}
+    const parcelasPorPac: Record<string, ParcelaComLancamento[]> = {}
+    for (const p of parcelasEnriquecidas) {
+      const lanc = lancPorId[p.lancamento_id]
+      if (!lanc) continue // despesa, sem paciente ou órfã — não é dívida de paciente
+      const orcId = resolverOrcId(lanc)
+      const emOrcamento = orcId !== null && saldoPorOrc[orcId] !== undefined
+      const emAvulso = !emOrcamento && saldoAvulsoPorLanc[lanc.id] !== undefined
+      if (!emOrcamento && !emAvulso) continue // lançamento quitado: parcela em aberto é resíduo
+      const saldoParcela = Number((p.valor - (p.valor_pago ?? 0)).toFixed(2))
+      if (saldoParcela <= 0) continue
+      const pacId = lanc.paciente_id
+      if (!parcelasPorPac[pacId]) parcelasPorPac[pacId] = []
+      parcelasPorPac[pacId].push(p)
+      if (emOrcamento && orcId) {
+        abertoPorOrc[orcId] = Number(((abertoPorOrc[orcId] ?? 0) + saldoParcela).toFixed(2))
+      } else {
+        abertoPorLanc[lanc.id] = Number(((abertoPorLanc[lanc.id] ?? 0) + saldoParcela).toFixed(2))
+      }
+    }
+
+    // 8. Entradas sintéticas com o RESTO do saldo (nunca o saldo inteiro
+    // junto com as parcelas): por orçamento, saldo − parcelas em aberto
+    // dele; por avulso, idem. Sem elas, um saldo sem parcela que o
+    // represente (ex.: Karollayne, tudo pago/cancelado) apareceria como
+    // "0 parcelas em aberto" com total positivo.
+    const sinteticasPorPac: Record<string, ParcelaComLancamento[]> = {}
+    const adicionarSintetica = (
+      pacId: string,
+      id: string,
+      valor: number,
+      dataVencimento: string,
+      descricao: string,
+      lancId: string
+    ) => {
+      if (valor <= 0.01) return
+      if (!sinteticasPorPac[pacId]) sinteticasPorPac[pacId] = []
+      sinteticasPorPac[pacId].push({
+        id,
+        lancamento_id: lancId,
+        clinica_id: clinicaId,
+        numero: 1,
+        valor: Number(valor.toFixed(2)),
+        valor_pago: 0,
+        data_vencimento: dataVencimento,
+        data_pagamento: null,
+        status: 'pendente',
+        forma_pagamento: null,
+        lancamento: {
+          id: lancId,
+          descricao,
+          tipo: 'receita',
+          paciente_id: pacId,
+          atendimento_id: null,
+        },
+        paciente_nome: null,
       })
+    }
+    for (const s of saldosOrcamentos) {
+      const resto = Number((s.saldo - (abertoPorOrc[s.orcamento_id] ?? 0)).toFixed(2))
+      adicionarSintetica(
+        s.paciente_id,
+        `orc-saldo-${s.orcamento_id}`,
+        resto,
+        s.criado_em.split('T')[0],
+        'Orçamento aprovado aguardando pagamento',
+        ''
+      )
+    }
+    for (const [lancId, saldo] of Object.entries(saldoAvulsoPorLanc)) {
+      const lanc = lancPorId[lancId]
+      const resto = Number((saldo - (abertoPorLanc[lancId] ?? 0)).toFixed(2))
+      adicionarSintetica(
+        lanc.paciente_id,
+        `lanc-saldo-${lancId}`,
+        resto,
+        (lanc.created_at ?? '').split('T')[0],
+        lanc.descricao,
+        lancId
+      )
+    }
 
-    // 4. Buscar nomes dos pacientes
-    const pacienteIds = [
-      ...new Set(
-        comLancamento
-          .map((p) => p.lancamento.paciente_id)
-          .filter((id): id is string => id !== null && id !== undefined)
-      ),
-    ]
-
+    // 9. Nomes dos pacientes com saldo em aberto.
+    const pacIds = Object.keys(totalPorPac).filter((id) => (totalPorPac[id] ?? 0) > 0.01)
     let pacienteMap: Record<string, string> = {}
-    if (pacienteIds.length > 0) {
+    if (pacIds.length > 0) {
       const { data: pacientesRaw } = await supabase
         .from('pacientes')
         .select('id, nome')
-        .in('id', pacienteIds)
+        .in('id', pacIds)
       const pacientes = (pacientesRaw ?? []) as unknown as PacienteRow[]
       pacienteMap = Object.fromEntries(pacientes.map((p) => [p.id, p.nome]))
     }
 
-    const parcelasComNome: ParcelaComLancamento[] = comLancamento.map((p) => ({
-      ...p,
-      paciente_nome: p.lancamento.paciente_id
-        ? (pacienteMap[p.lancamento.paciente_id] ?? null)
-        : null,
-    }))
-
-    // 5. Agrupar por paciente
-    const grupos: Record<string, Inadimplente> = {}
-    for (const p of parcelasComNome) {
-      const pacId = p.lancamento.paciente_id
-      if (!pacId) continue
-
-      if (!grupos[pacId]) {
-        grupos[pacId] = {
-          paciente_id: pacId,
-          paciente_nome: p.paciente_nome ?? 'Paciente',
-          total_vencido: 0,
-          parcelas: [],
-        }
-      }
-
-      const saldoParcela = p.valor - (p.valor_pago ?? 0)
-      grupos[pacId].total_vencido += saldoParcela
-      grupos[pacId].parcelas.push(p)
+    // 10. Montar a lista: só pacientes com total > 0, ordenados por
+    // maior saldo. A soma das entradas da lista é o total (parcelas
+    // reais + restos sintéticos) — exceto no caso em que pagamentos
+    // foram registrados como parcelas pagas novas sem dar baixa nas
+    // originais: aí as parcelas em aberto somam MAIS que o total, e o
+    // total (fórmula unificada) é o número que vale.
+    const lista: Inadimplente[] = []
+    for (const pacId of pacIds) {
+      const parcelas = [
+        ...(parcelasPorPac[pacId] ?? []),
+        ...(sinteticasPorPac[pacId] ?? []),
+      ].map((p) => ({ ...p, paciente_nome: pacienteMap[pacId] ?? 'Paciente' }))
+      lista.push({
+        paciente_id: pacId,
+        paciente_nome: pacienteMap[pacId] ?? 'Paciente',
+        total_vencido: Number(totalPorPac[pacId].toFixed(2)),
+        parcelas,
+      })
     }
-
-    // ── Incluir saldo de orçamentos aprovados ainda sem parcela registrada ──
-    const saldosOrcamentos = await buscarSaldosOrcamentosAprovados(clinicaId)
-
-    if (saldosOrcamentos.length > 0) {
-      const pacIdsFaltantes = [
-        ...new Set(
-          saldosOrcamentos
-            .map((s) => s.paciente_id)
-            .filter((id) => !pacienteMap[id] && !grupos[id])
-        ),
-      ]
-
-      let pacienteMapExtra: Record<string, string> = {}
-      if (pacIdsFaltantes.length > 0) {
-        const { data: pacientesExtraRaw } = await supabase
-          .from('pacientes')
-          .select('id, nome')
-          .in('id', pacIdsFaltantes)
-        const pacientesExtra = (pacientesExtraRaw ?? []) as unknown as PacienteRow[]
-        pacienteMapExtra = Object.fromEntries(pacientesExtra.map((p) => [p.id, p.nome]))
-      }
-
-      for (const s of saldosOrcamentos) {
-        if (!grupos[s.paciente_id]) {
-          grupos[s.paciente_id] = {
-            paciente_id: s.paciente_id,
-            paciente_nome: pacienteMap[s.paciente_id] ?? pacienteMapExtra[s.paciente_id] ?? 'Paciente',
-            total_vencido: 0,
-            parcelas: [],
-          }
-        }
-
-        grupos[s.paciente_id].total_vencido += s.saldo
-
-        // Entrada sintética só para exibição (contagem de pendências) —
-
-        // não existe como linha real em financeiro_parcelas.
-        grupos[s.paciente_id].parcelas.push({
-          id: `orc-saldo-${s.orcamento_id}`,
-          lancamento_id: '',
-          clinica_id: clinicaId,
-          numero: 1,
-          valor: s.saldo,
-          valor_pago: 0,
-          data_vencimento: s.criado_em.split('T')[0],
-          data_pagamento: null,
-          status: 'pendente',
-          forma_pagamento: null,
-          lancamento: {
-            id: '',
-            descricao: 'Orçamento aprovado aguardando pagamento',
-            tipo: 'receita',
-            paciente_id: s.paciente_id,
-            atendimento_id: null,
-          },
-          paciente_nome: pacienteMap[s.paciente_id] ?? pacienteMapExtra[s.paciente_id] ?? null,
-        })
-      }
-    }
-
-    // Ordenar por maior saldo pendente
-    const lista = Object.values(grupos)
-      .filter((g) => g.total_vencido > 0)
-      .sort((a, b) => b.total_vencido - a.total_vencido)
+    lista.sort((a, b) => b.total_vencido - a.total_vencido)
 
     setInadimplentes(lista)
     setCarregando(false)

@@ -94,10 +94,10 @@ export default function NovoAtendimentoPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+ <div className="flex flex-col min-h-screen bg-hf-cream">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full active:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full active:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>
@@ -122,7 +122,7 @@ export default function NovoAtendimentoPage() {
             <input
               type="date" value={data} max={hoje}
               onChange={(e) => setData(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
             />
           </div>
 
@@ -142,18 +142,18 @@ export default function NovoAtendimentoPage() {
                     onClick={() => setDentistaId(d.id)}
                     className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-all ${
                       dentistaId === d.id
-                        ? 'border-blue-500 bg-blue-50 text-blue-800 font-semibold'
+ ? 'border-hf-gold bg-hf-gold-pale text-hf-gold-dark font-semibold'
                         : 'border-gray-200 bg-white text-gray-700'
                     }`}
                   >
                     <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                      dentistaId === d.id ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-500'
+ dentistaId === d.id ? 'bg-hf-black text-white' : 'bg-hf-100 text-gray-500'
                     }`}>
                       {d.nome.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                     </div>
                     <span className="flex-1 text-left">{d.nome}</span>
                     {dentistaId === d.id && (
-                      <span className="text-blue-500 text-lg leading-none">✓</span>
+ <span className="text-hf-gold text-lg leading-none">✓</span>
                     )}
                   </button>
                 ))}
@@ -170,7 +170,7 @@ export default function NovoAtendimentoPage() {
               <select
                 value={procedimentoId}
                 onChange={(e) => setProcId(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm bg-white focus:border-blue-500 focus:outline-none"
+ className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm bg-white focus:border-hf-gold focus:outline-none"
               >
                 <option value="">Selecione...</option>
                 {procedimentos.map((p) => (
@@ -191,14 +191,14 @@ export default function NovoAtendimentoPage() {
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Dente 16, anestesia aplicada, próxima consulta..."
               rows={4}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none resize-none"
             />
           </div>
         </div>
 
         {/* Aviso informativo */}
-        <div className="bg-blue-50 rounded-2xl px-4 py-3 border border-blue-100">
-          <p className="text-xs text-blue-700 leading-relaxed">
+ <div className="bg-hf-info-bg rounded-2xl px-4 py-3 border border-hf-info/20">
+ <p className="text-xs text-hf-info leading-relaxed">
             💡 Para registrar valores e pagamentos, use a aba <strong>Financeiro</strong> na ficha do paciente.
           </p>
         </div>
@@ -211,7 +211,7 @@ export default function NovoAtendimentoPage() {
           <button
             onClick={salvar}
             disabled={salvando || !clinicaId || !dentistaId}
-            className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white disabled:opacity-50 active:bg-blue-700"
+ className="w-full rounded-2xl btn-primary py-4 text-sm font-semibold text-white disabled:opacity-50"
           >
             {salvando ? 'Salvando...' : 'Salvar Atendimento'}
           </button>

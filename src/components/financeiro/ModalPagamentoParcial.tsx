@@ -49,19 +49,19 @@ export function ModalPagamentoParcial({ parcela, onFechar, onSucesso }: Props) {
       {/* Bottom sheet */}
       <div className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-white pb-safe">
         <div className="flex justify-center pt-3 pb-2">
-          <div className="h-1 w-10 rounded-full bg-gray-200" />
+ <div className="h-1 w-10 rounded-full bg-hf-200" />
         </div>
 
         <div className="flex items-center justify-between px-4 py-3">
           <h2 className="font-semibold text-gray-900">Registrar Pagamento</h2>
-          <button onClick={onFechar} className="p-1 rounded-full hover:bg-gray-100">
+ <button onClick={onFechar} className="p-1 rounded-full hover:bg-hf-100">
             <X className="h-5 w-5 text-gray-400" />
           </button>
         </div>
 
         <div className="px-4 pb-6 space-y-4">
           {/* Info da parcela */}
-          <div className="bg-gray-50 rounded-xl p-3">
+ <div className="bg-hf-cream rounded-xl p-3">
             <p className="text-sm font-medium text-gray-800">
               {parcela.lancamento?.descricao}
             </p>
@@ -91,7 +91,7 @@ export function ModalPagamentoParcial({ parcela, onFechar, onSucesso }: Props) {
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
                 autoFocus
-                className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3.5 text-base font-bold focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3.5 text-base font-bold focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
               />
             </div>
             {parseFloat(valor) < saldoDevedor && parseFloat(valor) > 0 && (
@@ -113,7 +113,7 @@ export function ModalPagamentoParcial({ parcela, onFechar, onSucesso }: Props) {
             <button
               type="button"
               onClick={() => setValor((saldoDevedor / 2).toFixed(2))}
-              className="flex-1 rounded-xl bg-gray-100 py-2.5 text-xs font-medium text-gray-600 active:bg-gray-200"
+ className="flex-1 rounded-xl bg-hf-100 py-2.5 text-xs font-medium text-gray-600 active:bg-hf-200"
             >
               Metade
             </button>

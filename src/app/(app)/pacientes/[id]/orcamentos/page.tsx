@@ -158,7 +158,7 @@ function FormularioOrcamento({
 
         <button
           onClick={adicionarItem}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 active:bg-gray-50"
+ className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 active:bg-hf-100"
         >
           <Plus className="h-4 w-4" /> Adicionar item
         </button>
@@ -173,7 +173,7 @@ function FormularioOrcamento({
 
         <div className="flex justify-between items-center font-bold text-gray-900 text-base pt-1 border-t border-gray-100">
           <span>Total</span>
-          <span className="text-blue-600">{formatarMoeda(total)}</span>
+ <span className="text-hf-black">{formatarMoeda(total)}</span>
         </div>
 
         {erro && (
@@ -187,14 +187,14 @@ function FormularioOrcamento({
       <div className="border-t border-gray-100 grid grid-cols-2 divide-x divide-gray-100">
         <button
           onClick={onCancelar}
-          className="py-3.5 text-sm font-medium text-gray-500 active:bg-gray-50"
+ className="py-3.5 text-sm font-medium text-gray-500 active:bg-hf-100"
         >
           Cancelar
         </button>
         <button
           onClick={() => onSalvar(itens, observacoes)}
           disabled={salvando || total === 0}
-          className="py-3.5 text-sm font-bold text-blue-600 active:bg-blue-50 disabled:opacity-40"
+ className="py-3.5 text-sm font-bold text-hf-gold-dark active:bg-hf-gold-pale disabled:opacity-40"
         >
           {salvando ? 'Salvando...' : 'Salvar'}
         </button>
@@ -226,7 +226,7 @@ function ModalConfirmarExclusao({
         >
           {excluindo ? 'Excluindo...' : 'Sim, excluir'}
         </button>
-        <button onClick={onCancelar} className="w-full rounded-xl bg-gray-100 py-3.5 text-sm font-medium text-gray-700">
+ <button onClick={onCancelar} className="w-full rounded-xl bg-hf-100 py-3.5 text-sm font-medium text-gray-700">
           Cancelar
         </button>
       </div>
@@ -411,9 +411,9 @@ export default function OrcamentosPage() {
     : null
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+ <div className="flex flex-col min-h-screen bg-hf-cream">
       <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 pt-4 pb-3 flex items-center gap-3">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-xl active:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-xl active:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div className="flex-1 min-w-0">
@@ -423,7 +423,7 @@ export default function OrcamentosPage() {
         {!modo && (
           <button
             onClick={() => { setModo('novo'); setErroForm(null) }}
-            className="flex items-center gap-1.5 bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-xl active:bg-blue-700"
+ className="flex items-center gap-1.5 btn-primary text-white text-sm font-semibold px-4 py-2 rounded-xl"
           >
             <Plus className="h-4 w-4" /> Novo
           </button>
@@ -431,7 +431,7 @@ export default function OrcamentosPage() {
         {modo && (
           <button
             onClick={() => { setModo(null); setErroForm(null) }}
-            className="p-2 rounded-xl active:bg-gray-100 text-gray-500"
+ className="p-2 rounded-xl active:bg-hf-100 text-gray-500"
           >
             <X className="h-5 w-5" />
           </button>
@@ -477,7 +477,7 @@ export default function OrcamentosPage() {
         {!modo && (
           carregando ? (
             [...Array(2)].map((_, i) => (
-              <div key={i} className="h-32 rounded-2xl bg-gray-100 animate-pulse" />
+ <div key={i} className="h-32 rounded-2xl bg-hf-100 animate-pulse" />
             ))
           ) : orcamentos.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -517,7 +517,7 @@ export default function OrcamentosPage() {
                       {/* Botão editar — disponível em qualquer status */}
                       <button
                         onClick={() => { setModo(orc.id); setErroForm(null) }}
-                        className="p-2 rounded-xl hover:bg-gray-100 active:bg-gray-200"
+ className="p-2 rounded-xl hover:bg-hf-100 active:bg-hf-200"
                         title="Editar orçamento"
                       >
                         <Pencil className="h-4 w-4 text-gray-400" />
@@ -564,7 +564,7 @@ export default function OrcamentosPage() {
                       </button>
                       <button
                         onClick={() => setConfirmarExclusao(orc.id)}
-                        className="flex items-center justify-center gap-1 py-3 text-sm font-medium text-gray-400 active:bg-gray-50"
+ className="flex items-center justify-center gap-1 py-3 text-sm font-medium text-gray-400 active:bg-hf-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -576,13 +576,13 @@ export default function OrcamentosPage() {
                     <div className="border-t border-gray-100 flex divide-x divide-gray-100">
                       <button
                         onClick={() => gerarCobranca(orc)}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-semibold text-blue-600 active:bg-blue-50"
+ className="flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-semibold text-hf-gold-dark active:bg-hf-gold-pale"
                       >
                         Gerar cobrança <ChevronRight className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => setConfirmarExclusao(orc.id)}
-                        className="px-4 py-3 text-gray-400 active:bg-gray-50"
+ className="px-4 py-3 text-gray-400 active:bg-hf-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -594,13 +594,13 @@ export default function OrcamentosPage() {
                     <div className="border-t border-gray-100 flex divide-x divide-gray-100">
                       <button
                         onClick={() => mudarStatus(orc.id, 'pendente')}
-                        className="flex-1 py-3 text-sm font-medium text-gray-500 active:bg-gray-50"
+ className="flex-1 py-3 text-sm font-medium text-gray-500 active:bg-hf-100"
                       >
                         Reabrir
                       </button>
                       <button
                         onClick={() => setConfirmarExclusao(orc.id)}
-                        className="px-4 py-3 text-gray-400 active:bg-gray-50"
+ className="px-4 py-3 text-gray-400 active:bg-hf-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

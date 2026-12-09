@@ -102,15 +102,15 @@ export default function EditarAtendimentoPage() {
   if (carregando) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+ <div className="h-8 w-8 rounded-full border-2 border-hf-gold border-t-transparent animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="font-semibold text-gray-900">Editar Atendimento</h1>
@@ -125,7 +125,7 @@ export default function EditarAtendimentoPage() {
             <input
               type="date" value={data} max={hoje}
               onChange={(e) => setData(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
             />
           </div>
 
@@ -142,18 +142,18 @@ export default function EditarAtendimentoPage() {
                   onClick={() => setDentistaId(d.id)}
                   className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-all ${
                     dentistaId === d.id
-                      ? 'border-blue-500 bg-blue-50 text-blue-800 font-semibold'
+ ? 'border-hf-gold bg-hf-gold-pale text-hf-gold-dark font-semibold'
                       : 'border-gray-200 bg-white text-gray-700'
                   }`}
                 >
                   <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                    dentistaId === d.id ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-500'
+ dentistaId === d.id ? 'bg-hf-black text-white' : 'bg-hf-100 text-gray-500'
                   }`}>
                     {d.nome.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                   </div>
                   <span className="flex-1 text-left">{d.nome}</span>
                   {dentistaId === d.id && (
-                    <span className="text-blue-500 text-lg leading-none">✓</span>
+ <span className="text-hf-gold text-lg leading-none">✓</span>
                   )}
                 </button>
               ))}
@@ -167,7 +167,7 @@ export default function EditarAtendimentoPage() {
               <select
                 value={procedimentoId}
                 onChange={(e) => setProcedimentoId(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none bg-white"
+ className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none bg-white"
               >
                 <option value="">Nenhum</option>
                 {procedimentos.map((p) => (
@@ -186,7 +186,7 @@ export default function EditarAtendimentoPage() {
               onChange={(e) => setDescricao(e.target.value)}
               rows={5}
               placeholder="Dente 16, anestesia aplicada, próxima consulta..."
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none resize-none"
             />
           </div>
         </div>
@@ -199,7 +199,7 @@ export default function EditarAtendimentoPage() {
           <button
             onClick={salvar}
             disabled={salvando || !dentistaId}
-            className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60 active:bg-blue-700"
+ className="w-full rounded-2xl btn-primary py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
           >
             {salvando ? 'Salvando...' : 'Salvar Alterações'}
           </button>

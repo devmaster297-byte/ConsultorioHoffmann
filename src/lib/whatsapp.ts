@@ -126,3 +126,28 @@ Gostaríamos de lembrá-lo(a) que possui valores pendentes com o *${clinica}*.
 
 Entre em contato para verificarmos juntos a melhor forma de regularização. Estamos à disposição! 😊`
 }
+
+// ─── Template de lembrete de CONSULTA (Agenda) ────────────────────────────────
+// ATENÇÃO: não confundir com templateLembrete acima, que é de COBRANÇA
+// (valores pendentes). Este é o lembrete da consulta agendada.
+
+export function templateLembreteConsulta(params: {
+  nomePaciente: string
+  data: string // YYYY-MM-DD
+  hora: string // HH:MM
+  dentistaNome: string // ex.: "Drª Rosieli Hoffmann"
+  nomeClinica?: string
+}): string {
+  const clinica = params.nomeClinica ?? 'Consultório Hoffmann'
+  const primeiro = params.nomePaciente.split(' ')[0]
+  const dataFormatada = new Date(params.data + 'T00:00:00').toLocaleDateString('pt-BR')
+
+  return `Olá, *${primeiro}*! 😊
+
+Passando para lembrar da sua consulta no *${clinica}*:
+
+📅 *${dataFormatada}* às *${params.hora}*
+🦷 ${params.dentistaNome}
+
+Se precisar remarcar, é só responder aqui. Até lá! ✨`
+}

@@ -12,6 +12,7 @@
   --hf-black-soft:   #1A1A1A;
   --hf-charcoal:     #2C2C2C;
   --hf-gold:         #C9A96E;
+  --hf-gold-dark:    #8C6D2F; /* dourado escuro — o único dourado permitido para texto pequeno */
   --hf-gold-light:   #E8D5B0;
   --hf-gold-pale:    #F5EDD8;
   --hf-cream:        #FAF8F4;
@@ -48,6 +49,32 @@ h1, h2, h3, .font-display {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 500;
   letter-spacing: 0.01em;
+}
+
+/* ── Botões da marca ──
+   .btn-primary   — ação principal: preto Hoffmann, texto branco.
+   .btn-secondary — ação secundária: branco com contorno, texto charcoal.
+   As classes só definem cor/fundo/estados; tamanho, raio e largura continuam
+   nas utilidades de cada botão, para não mudar layout. */
+@layer components {
+  .btn-primary {
+    background-color: var(--hf-black);
+    color: var(--hf-white);
+    transition: background-color 0.15s ease;
+  }
+  .btn-primary:hover { background-color: var(--hf-black-soft); }
+  .btn-primary:active { background-color: var(--hf-black-soft); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-secondary {
+    background-color: var(--hf-white);
+    color: var(--hf-charcoal);
+    box-shadow: inset 0 0 0 1px var(--hf-gray-300);
+    transition: background-color 0.15s ease;
+  }
+  .btn-secondary:hover { background-color: var(--hf-100); }
+  .btn-secondary:active { background-color: var(--hf-200); }
+  .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 /* ── Animações globais ── */

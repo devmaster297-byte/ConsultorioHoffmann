@@ -24,13 +24,13 @@ export function RadiografiasAba({ pacienteId }: { pacienteId: string }) {
         <div className="flex items-center gap-2">
           {radiografias.length > 0 && (
             <Link href={`/radiografias?paciente=${pacienteId}`}
-              className="text-xs text-blue-600 font-medium"
+ className="text-xs text-hf-gold-dark font-medium"
             >
               Ver todas →
             </Link>
           )}
           <button onClick={() => setMostrarUploader(true)}
-            className="flex items-center gap-1 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-medium text-white active:bg-blue-700"
+ className="flex items-center gap-1 rounded-full btn-primary px-3 py-1.5 text-xs font-medium text-white"
           >
             <Plus className="h-3.5 w-3.5" /> Adicionar
           </button>

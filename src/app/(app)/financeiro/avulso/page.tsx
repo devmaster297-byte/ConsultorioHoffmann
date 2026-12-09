@@ -69,7 +69,7 @@ function ModalAtendimento({
               Pagamento de {formatarMoeda(valor)} registrado para <strong>{pacienteNome}</strong>
             </p>
           </div>
-          <button onClick={onPular} className="p-1 rounded-full hover:bg-gray-100">
+ <button onClick={onPular} className="p-1 rounded-full hover:bg-hf-100">
             <X className="h-5 w-5 text-gray-400" />
           </button>
         </div>
@@ -99,7 +99,7 @@ function ModalAtendimento({
               <select
                 value={procedimentoId}
                 onChange={(e) => setProcedimentoId(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm bg-white focus:border-blue-500 focus:outline-none"
+ className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm bg-white focus:border-hf-gold focus:outline-none"
               >
                 <option value="">Selecione o procedimento...</option>
                 {procedimentos.map((p) => (
@@ -120,7 +120,7 @@ function ModalAtendimento({
               onChange={(e) => setObservacoes(e.target.value)}
               rows={3}
               placeholder="Anotações sobre o atendimento..."
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none resize-none"
             />
           </div>
         </div>
@@ -132,14 +132,14 @@ function ModalAtendimento({
           <button
             onClick={handleConfirmar}
             disabled={salvando}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white disabled:opacity-50 active:bg-blue-700"
+ className="w-full flex items-center justify-center gap-2 rounded-2xl btn-primary py-4 text-sm font-semibold text-white disabled:opacity-50"
           >
             <ClipboardList className="h-4 w-4" />
             {salvando ? 'Salvando...' : 'Sim, registrar atendimento'}
           </button>
           <button
             onClick={onPular}
-            className="w-full rounded-2xl bg-gray-100 py-3.5 text-sm font-medium text-gray-600 active:bg-gray-200"
+ className="btn-secondary w-full rounded-2xl py-3.5 text-sm font-medium"
           >
             Não, apenas o pagamento
           </button>
@@ -306,11 +306,11 @@ export default function PagamentoAvulsoPage() {
   const dentistaSel = DENTISTAS.find(d => d.key === dentistaKey)
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
 
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>
@@ -345,7 +345,7 @@ export default function PagamentoAvulsoPage() {
                   value={pacienteNome}
                   onChange={(e) => buscarPaciente(e.target.value)}
                   placeholder="Digite o nome para buscar..."
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
                 />
                 {buscandoPac && (
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">buscando...</span>
@@ -357,7 +357,7 @@ export default function PagamentoAvulsoPage() {
                         key={p.id}
                         type="button"
                         onClick={() => selecionarPaciente(p)}
-                        className="w-full text-left px-4 py-3 text-sm text-gray-800 hover:bg-blue-50 border-b border-gray-50 last:border-0"
+ className="w-full text-left px-4 py-3 text-sm text-gray-800 hover:bg-hf-gold-pale border-b border-gray-50 last:border-0"
                       >
                         {p.nome}
                       </button>
@@ -384,7 +384,7 @@ export default function PagamentoAvulsoPage() {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Ex: Manutenção aparelho, consulta de retorno..."
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
             />
           </div>
 
@@ -401,7 +401,7 @@ export default function PagamentoAvulsoPage() {
                 min="0.01"
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3 text-lg font-bold text-gray-900 focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3 text-lg font-bold text-gray-900 focus:border-hf-gold focus:outline-none"
                 placeholder="0,00"
               />
             </div>
@@ -420,22 +420,22 @@ export default function PagamentoAvulsoPage() {
                   onClick={() => setDentistaKey(d.key)}
                   className={`flex items-center gap-2 rounded-xl border px-3 py-3 transition-all ${
                     dentistaKey === d.key
-                      ? 'border-blue-500 bg-blue-50'
+ ? 'border-hf-gold bg-hf-gold-pale'
                       : 'border-gray-200 bg-white'
                   }`}
                 >
                   <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                    dentistaKey === d.key ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-500'
+ dentistaKey === d.key ? 'bg-hf-black text-white' : 'bg-hf-100 text-gray-500'
                   }`}>
                     {d.initials}
                   </div>
                   <span className={`text-xs leading-tight text-left ${
-                    dentistaKey === d.key ? 'font-semibold text-blue-800' : 'text-gray-600'
+ dentistaKey === d.key ? 'font-semibold text-hf-gold-dark' : 'text-gray-600'
                   }`}>
                     {d.nome}
                   </span>
                   {dentistaKey === d.key && (
-                    <span className="ml-auto text-blue-500 text-sm">✓</span>
+ <span className="ml-auto text-hf-gold text-sm">✓</span>
                   )}
                 </button>
               ))}
@@ -454,11 +454,11 @@ export default function PagamentoAvulsoPage() {
                   type="button"
                   onClick={() => setForma(f.id)}
                   className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 transition-all ${
-                    forma === f.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white'
+ forma === f.id ? 'border-hf-gold bg-hf-gold-pale' : 'border-gray-200 bg-white'
                   }`}
                 >
                   <span className="text-lg">{f.emoji}</span>
-                  <span className={`text-xs font-medium ${forma === f.id ? 'text-blue-700' : 'text-gray-600'}`}>
+ <span className={`text-xs font-medium ${forma === f.id ? 'text-hf-gold-dark' : 'text-gray-600'}`}>
                     {f.label}
                   </span>
                 </button>
@@ -476,7 +476,7 @@ export default function PagamentoAvulsoPage() {
               value={data}
               max={hoje}
               onChange={(e) => setData(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
             />
           </div>
         </div>
@@ -502,7 +502,7 @@ export default function PagamentoAvulsoPage() {
         <button
           onClick={salvar}
           disabled={salvando}
-          className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white disabled:opacity-50 active:bg-blue-700"
+ className="w-full rounded-2xl btn-primary py-4 text-sm font-semibold text-white disabled:opacity-50"
         >
           {salvando ? 'Salvando...' : '✓ Registrar Pagamento'}
         </button>

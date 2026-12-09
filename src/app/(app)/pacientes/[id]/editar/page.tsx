@@ -100,18 +100,18 @@ export default function EditarPacientePage() {
   if (carregando) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+ <div className="h-8 w-8 rounded-full border-2 border-hf-gold border-t-transparent animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
         <button
           onClick={() => router.back()}
-          className="p-2 -ml-2 rounded-full hover:bg-gray-100 active:bg-gray-200"
+ className="p-2 -ml-2 rounded-full hover:bg-hf-100 active:bg-hf-200"
         >
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
@@ -148,7 +148,7 @@ export default function EditarPacientePage() {
             <input
               {...register('nome')}
               type="text"
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
             {errors.nome && <p className="mt-1 text-xs text-red-500">{errors.nome.message}</p>}
           </div>
@@ -160,7 +160,7 @@ export default function EditarPacientePage() {
                 onChange: (e) => setValue('telefone', formatarTelefone(e.target.value)),
               })}
               type="tel"
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function EditarPacientePage() {
               })}
               type="text"
               maxLength={14}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
           </div>
 
@@ -190,7 +190,7 @@ export default function EditarPacientePage() {
             <input
               {...register('data_nascimento')}
               type="date"
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
           </div>
 
@@ -200,7 +200,7 @@ export default function EditarPacientePage() {
               {...register('endereco')}
               type="text"
               placeholder="Rua, número, bairro, cidade..."
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
           </div>
 
@@ -210,7 +210,7 @@ export default function EditarPacientePage() {
               {...register('alergias')}
               rows={2}
               placeholder="Ex: Dipirona, Penicilina, látex..."
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20 resize-none"
             />
           </div>
 
@@ -220,7 +220,7 @@ export default function EditarPacientePage() {
               {...register('observacoes')}
               rows={3}
               placeholder="Alergias, convênio, observações gerais..."
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20 resize-none"
             />
           </div>
         </div>
@@ -233,7 +233,7 @@ export default function EditarPacientePage() {
           <button
             type="submit"
             disabled={salvando}
-            className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60 active:bg-blue-700 transition-colors"
+ className="w-full rounded-2xl btn-primary py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60 transition-colors"
           >
             {salvando ? 'Salvando...' : 'Salvar Alterações'}
           </button>
@@ -257,7 +257,7 @@ export default function EditarPacientePage() {
             </button>
             <button
               onClick={() => setConfirmarExclusao(false)}
-              className="w-full rounded-xl bg-gray-100 py-3.5 text-sm font-medium text-gray-700"
+ className="w-full rounded-xl bg-hf-100 py-3.5 text-sm font-medium text-gray-700"
             >
               Cancelar
             </button>

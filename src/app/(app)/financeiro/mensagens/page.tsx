@@ -248,7 +248,7 @@ function ModalEnvio({
       <div className="mt-auto bg-white rounded-t-3xl max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-gray-200" />
+ <div className="w-10 h-1 rounded-full bg-hf-200" />
         </div>
 
         <div className="px-4 pb-8 space-y-4">
@@ -277,7 +277,7 @@ function ModalEnvio({
                 onClick={() => mudarTemplate(t)}
                 className={`py-2.5 rounded-xl text-sm font-medium border transition-colors ${
                   template === t
-                    ? 'bg-blue-600 text-white border-blue-600'
+ ? 'bg-hf-black text-white border-hf-black'
                     : 'bg-white text-gray-600 border-gray-200'
                 }`}
               >
@@ -315,7 +315,7 @@ function ModalEnvio({
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={onClose}
-              className="py-3.5 rounded-2xl border border-gray-200 text-sm font-semibold text-gray-600 active:bg-gray-50"
+ className="py-3.5 rounded-2xl border border-gray-200 text-sm font-semibold text-gray-600 active:bg-hf-100"
             >
               Cancelar
             </button>
@@ -362,11 +362,11 @@ export default function CentralMensagensPage() {
   const semConfig = !config
 
   return (
-    <div className="min-h-full bg-gray-50">
+ <div className="min-h-full bg-hf-cream">
       {/* Header */}
       <div className="bg-white border-b border-gray-100 px-4 pt-12 pb-4">
         <div className="flex items-center gap-3 mb-3">
-          <button onClick={() => router.back()} className="p-2 -ml-2 rounded-xl hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-xl hover:bg-hf-100">
             <ArrowLeft className="h-5 w-5 text-gray-600" />
           </button>
           <div className="flex-1">
@@ -375,7 +375,7 @@ export default function CentralMensagensPage() {
           </div>
           <button
             onClick={() => router.push('/configuracoes/whatsapp')}
-            className="p-2 rounded-xl hover:bg-gray-100"
+ className="p-2 rounded-xl hover:bg-hf-100"
             title="Configurar WhatsApp"
           >
             <Settings className="h-5 w-5 text-gray-400" />
@@ -383,7 +383,7 @@ export default function CentralMensagensPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
+ <div className="flex gap-1 bg-hf-100 rounded-xl p-1">
           {([
             { id: 'pendentes', label: 'Pendentes', icon: MessageCircle },
             { id: 'historico', label: 'Histórico',  icon: History },
@@ -430,7 +430,7 @@ export default function CentralMensagensPage() {
 
         {carregando ? (
           [...Array(4)].map((_, i) => (
-            <div key={i} className="h-20 rounded-2xl bg-gray-100 animate-pulse" />
+ <div key={i} className="h-20 rounded-2xl bg-hf-100 animate-pulse" />
           ))
         ) : aba === 'pendentes' ? (
 
@@ -486,10 +486,10 @@ export default function CentralMensagensPage() {
                         onClick={() => setPacienteSelecionado(p)}
                         className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                           jaEnviouHoje
-                            ? 'bg-gray-100 text-gray-400'
+ ? 'bg-hf-100 text-gray-400'
                             : config && p.telefone
                               ? 'bg-green-600 text-white active:bg-green-700'
-                              : 'bg-gray-100 text-gray-400'
+ : 'bg-hf-100 text-gray-400'
                         }`}
                       >
                         <MessageCircle className="h-3.5 w-3.5" />

@@ -98,24 +98,24 @@ export default function ParcelasPage() {
   }
 
   const filtros: { value: FiltroStatus; label: string; cor: string }[] = [
-    { value: 'pendente', label: 'Pendentes', cor: 'blue' },
+    { value: 'pendente', label: 'Pendentes', cor: 'gold' },
     { value: 'vencido', label: 'Vencidas', cor: 'red' },
     { value: 'pago', label: 'Pagas', cor: 'green' },
     { value: 'todos', label: 'Todas', cor: 'gray' },
   ]
 
   const corConfig: Record<string, { ativo: string; inativo: string }> = {
-    blue: { ativo: 'bg-blue-600 text-white', inativo: 'bg-gray-100 text-gray-600' },
-    red: { ativo: 'bg-red-500 text-white', inativo: 'bg-gray-100 text-gray-600' },
-    green: { ativo: 'bg-emerald-600 text-white', inativo: 'bg-gray-100 text-gray-600' },
-    gray: { ativo: 'bg-gray-700 text-white', inativo: 'bg-gray-100 text-gray-600' },
+ gold: { ativo: 'bg-hf-black text-white', inativo: 'bg-hf-100 text-gray-600' },
+ red: { ativo: 'bg-red-500 text-white', inativo: 'bg-hf-100 text-gray-600' },
+ green: { ativo: 'bg-emerald-600 text-white', inativo: 'bg-hf-100 text-gray-600' },
+ gray: { ativo: 'bg-gray-700 text-white', inativo: 'bg-hf-100 text-gray-600' },
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="flex-1 font-semibold text-gray-900">Parcelas</h1>
@@ -150,7 +150,7 @@ export default function ParcelasPage() {
         {carregando ? (
           <div className="space-y-2">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-20 rounded-xl bg-gray-100 animate-pulse" />
+ <div key={i} className="h-20 rounded-xl bg-hf-100 animate-pulse" />
             ))}
           </div>
         ) : parcelas.length === 0 ? (

@@ -77,15 +77,15 @@ export default function ProcedimentosPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="flex-1 font-semibold text-gray-900">Procedimentos</h1>
         <button
           onClick={() => setAdicionando(true)}
-          className="flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+ className="flex items-center gap-1.5 rounded-full btn-primary px-4 py-2 text-sm font-medium text-white"
         >
           <Plus className="h-4 w-4" />
           Novo
@@ -103,7 +103,7 @@ export default function ProcedimentosPage() {
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
               autoFocus
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">R$</span>
@@ -113,20 +113,20 @@ export default function ProcedimentosPage() {
                 placeholder="Valor padrão (opcional)"
                 value={novoValor}
                 onChange={(e) => setNovoValor(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 pl-9 pr-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 pl-9 pr-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
               />
             </div>
             <div className="flex gap-2">
               <button
                 onClick={salvarNovo}
                 disabled={!novoNome.trim() || salvando}
-                className="flex-1 rounded-xl bg-blue-600 py-3 text-sm font-medium text-white disabled:opacity-50"
+ className="flex-1 rounded-xl btn-primary py-3 text-sm font-medium text-white disabled:opacity-50"
               >
                 {salvando ? 'Salvando...' : 'Salvar'}
               </button>
               <button
                 onClick={() => { setAdicionando(false); setNovoNome(''); setNovoValor('') }}
-                className="rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-600"
+ className="btn-secondary rounded-xl px-4 py-3 text-sm"
               >
                 Cancelar
               </button>
@@ -137,7 +137,7 @@ export default function ProcedimentosPage() {
         {carregando ? (
           <div className="space-y-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-16 rounded-xl bg-gray-100 animate-pulse" />
+ <div key={i} className="h-16 rounded-xl bg-hf-100 animate-pulse" />
             ))}
           </div>
         ) : dados.length === 0 ? (
@@ -190,7 +190,7 @@ function ProcedimentoRow({
           value={nome}
           onChange={(e) => setNome(e.target.value)}
           autoFocus
-          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-hf-gold focus:outline-none"
         />
         <div className="relative">
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">R$</span>
@@ -199,19 +199,19 @@ function ProcedimentoRow({
             step="0.01"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 pl-9 pr-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 pl-9 pr-4 py-2.5 text-sm focus:border-hf-gold focus:outline-none"
           />
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => onSalvar(nome, valor)}
-            className="flex items-center gap-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
+ className="flex items-center gap-1 rounded-xl btn-primary px-4 py-2.5 text-sm font-medium text-white"
           >
             <Check className="h-4 w-4" /> Salvar
           </button>
           <button
             onClick={onCancelar}
-            className="flex items-center gap-1 rounded-xl bg-gray-100 px-4 py-2.5 text-sm text-gray-600"
+ className="flex items-center gap-1 rounded-xl bg-hf-100 px-4 py-2.5 text-sm text-gray-600"
           >
             <X className="h-4 w-4" /> Cancelar
           </button>
@@ -229,12 +229,12 @@ function ProcedimentoRow({
         )}
       </div>
       <div className="flex items-center gap-1">
-        <button onClick={onEditar} className="p-2 rounded-full hover:bg-gray-100">
+ <button onClick={onEditar} className="p-2 rounded-full hover:bg-hf-100">
           <Pencil className="h-4 w-4 text-gray-400" />
         </button>
-        <button onClick={onToggle} className="p-2 rounded-full hover:bg-gray-100">
+ <button onClick={onToggle} className="p-2 rounded-full hover:bg-hf-100">
           {proc.ativo
-            ? <ToggleRight className="h-5 w-5 text-blue-500" />
+ ? <ToggleRight className="h-5 w-5 text-hf-gold" />
             : <ToggleLeft className="h-5 w-5 text-gray-300" />}
         </button>
       </div>

@@ -301,13 +301,13 @@ export function RxViewer({
               autoFocus
               rows={2}
               placeholder="Anotação..."
-              className="flex-1 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-blue-400 resize-none"
+ className="flex-1 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-hf-gold resize-none"
             />
             <div className="flex flex-col gap-2">
               <button
                 onClick={handleSalvarAnotacao}
                 disabled={salvandoAnotacao}
-                className="p-2.5 rounded-xl bg-blue-600 active:bg-blue-700 disabled:opacity-50"
+ className="p-2.5 rounded-xl bg-hf-black active:bg-hf-black-soft disabled:opacity-50"
               >
                 <Check className="h-4 w-4 text-white" />
               </button>
@@ -364,7 +364,7 @@ export function RxViewer({
             </button>
             <button
               onClick={() => setConfirmandoDelete(false)}
-              className="w-full rounded-xl bg-gray-100 py-3.5 text-sm font-medium text-gray-700"
+ className="w-full rounded-xl bg-hf-100 py-3.5 text-sm font-medium text-gray-700"
             >
               Cancelar
             </button>

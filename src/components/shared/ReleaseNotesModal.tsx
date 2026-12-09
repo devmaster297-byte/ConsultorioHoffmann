@@ -2,12 +2,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CreditCard, Users, PartyPopper } from 'lucide-react'
+import { CreditCard, Check, AlertTriangle, CalendarDays, PartyPopper } from 'lucide-react'
 
 // Da próxima vez que tiver novidade pra avisar, só trocar o texto abaixo e
 // mudar esse identificador (ex: '2026-09-nova-funcao') — o aviso volta a
 // aparecer mais 3 vezes pra todo mundo, mesmo quem já viu o anúncio anterior.
-const IDENTIFICADOR_AVISO = '2026-08-pagamentos-lista-pacientes'
+const IDENTIFICADOR_AVISO = '2026-12-saldo-pendente'
 const VEZES_PARA_MOSTRAR = 3
 const CHAVE_ARMAZENAMENTO = `hf_aviso_visto:${IDENTIFICADOR_AVISO}`
 
@@ -39,7 +39,7 @@ export function ReleaseNotesModal() {
           </div>
           <div>
             <h2 className="text-base font-bold text-gray-900">Novidades no sistema</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Duas melhorias que fizemos essa semana</p>
+            <p className="text-xs text-gray-400 mt-0.5">Quatro melhorias que fizemos essa semana</p>
           </div>
         </div>
 
@@ -50,24 +50,52 @@ export function ReleaseNotesModal() {
               <CreditCard className="h-5 w-5 text-green-600" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-900">Pagamentos mais seguros</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Saldo pendente igual em todas as telas</h3>
               <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-                Corrigimos um detalhe no registro de pagamentos: agora o sistema sempre confirma que o
-                valor recebido do paciente foi salvo certinho. Também resolvemos um caso em que o mesmo
-                orçamento podia aparecer cobrado duas vezes na tela financeira.
+                O valor pendente de um tratamento agora é o mesmo na tela de Orçamentos e na aba
+                financeira do paciente. Antes, as duas telas podiam mostrar valores diferentes para o
+                mesmo tratamento.
               </p>
             </div>
           </div>
 
           <div className="flex gap-3">
-            <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-50 flex items-center justify-center">
-              <Users className="h-5 w-5 text-blue-600" />
+ <div className="flex-shrink-0 h-10 w-10 rounded-full bg-hf-gold-pale flex items-center justify-center">
+ <Check className="h-5 w-5 text-hf-gold" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-900">Lista de pacientes completa</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Pagamentos não recusados por engano</h3>
               <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-                A lista de pacientes estava parando de carregar depois dos primeiros 50 nomes ao rolar a
-                tela. Agora ela carrega todos os pacientes normalmente, do primeiro ao último.
+                Corrigimos o caso em que o sistema recusava um pagamento dizendo que o valor era maior
+                que o saldo pendente, mesmo com saldo visível na tela. Agora o registro confere o
+                mesmo saldo que aparece na tela.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="flex-shrink-0 h-10 w-10 rounded-full bg-amber-50 flex items-center justify-center">
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900">Mensagens de erro mais claras</h3>
+              <p className="text-sm text-gray-500 mt-1 leading-relaxed">
+                Se um pagamento não puder ser registrado, o sistema agora mostra o motivo em vez de
+                só dizer que houve um erro.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="flex-shrink-0 h-10 w-10 rounded-full bg-hf-gold-pale flex items-center justify-center">
+              <CalendarDays className="h-5 w-5 text-hf-gold" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900">Agenda do dia</h3>
+              <p className="text-sm text-gray-500 mt-1 leading-relaxed">
+                Agora o sistema abre direto na agenda do dia, com as consultas em ordem de hora.
+                Dá para agendar, remarcar e enviar o lembrete da consulta no WhatsApp. O sistema
+                também não deixa marcar duas consultas no mesmo horário para o mesmo dentista.
               </p>
             </div>
           </div>
@@ -84,7 +112,7 @@ export function ReleaseNotesModal() {
         >
           <button
             onClick={() => setVisivel(false)}
-            className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white active:bg-blue-700"
+ className="w-full rounded-xl btn-primary py-3.5 text-sm font-semibold text-white"
           >
             Entendi, obrigado!
           </button>

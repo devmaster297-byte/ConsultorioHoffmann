@@ -18,9 +18,9 @@ export default function ConfiguracoesPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="font-semibold text-gray-900">Configurações</h1>
@@ -31,10 +31,10 @@ export default function ConfiguracoesPage() {
         {/* Procedimentos */}
         <Link
           href="/configuracoes/procedimentos"
-          className="flex items-center gap-3 bg-white rounded-xl px-4 py-4 shadow-sm active:bg-gray-50"
+ className="flex items-center gap-3 bg-white rounded-xl px-4 py-4 shadow-sm active:bg-hf-100"
         >
-          <div className="h-9 w-9 rounded-xl bg-blue-50 flex items-center justify-center">
-            <ClipboardList className="h-5 w-5 text-blue-500" />
+ <div className="h-9 w-9 rounded-xl bg-hf-gold-pale flex items-center justify-center">
+ <ClipboardList className="h-5 w-5 text-hf-gold" />
           </div>
           <div>
             <p className="font-medium text-gray-900">Procedimentos</p>
@@ -45,7 +45,7 @@ export default function ConfiguracoesPage() {
         {/* Comissão */}
         <Link
           href="/configuracoes/comissao"
-          className="flex items-center gap-3 bg-white rounded-xl px-4 py-4 shadow-sm active:bg-gray-50"
+ className="flex items-center gap-3 bg-white rounded-xl px-4 py-4 shadow-sm active:bg-hf-100"
         >
           <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center">
             <Percent className="h-5 w-5 text-emerald-500" />
@@ -59,7 +59,7 @@ export default function ConfiguracoesPage() {
         {/* WhatsApp */}
         <Link
           href="/configuracoes/whatsapp"
-          className="flex items-center gap-3 bg-white rounded-xl px-4 py-4 shadow-sm active:bg-gray-50"
+ className="flex items-center gap-3 bg-white rounded-xl px-4 py-4 shadow-sm active:bg-hf-100"
         >
           <div className="h-9 w-9 rounded-xl bg-green-50 flex items-center justify-center">
             <MessageCircle className="h-5 w-5 text-green-500" />

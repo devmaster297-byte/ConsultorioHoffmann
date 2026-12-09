@@ -152,7 +152,7 @@ export default function FichaPacientePage() {
   if (carregandoPaciente || carregandoAtend) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+ <div className="h-8 w-8 rounded-full border-2 border-hf-gold border-t-transparent animate-spin" />
       </div>
     )
   }
@@ -160,16 +160,16 @@ export default function FichaPacientePage() {
   if (!paciente) return null
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       <div className="bg-white">
 
         {/* Topo */}
         <div className="flex items-center gap-3 px-4 py-4 border-b border-gray-100">
-          <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full active:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full active:bg-hf-100">
             <ArrowLeft className="h-5 w-5 text-gray-600" />
           </button>
           <h1 className="flex-1 font-semibold text-gray-900 truncate">{paciente.nome}</h1>
-          <Link href={`/pacientes/${id}/editar`} className="p-2 rounded-full active:bg-gray-100">
+ <Link href={`/pacientes/${id}/editar`} className="p-2 rounded-full active:bg-hf-100">
             <Edit2 className="h-4 w-4 text-gray-500" />
           </Link>
         </div>
@@ -182,7 +182,7 @@ export default function FichaPacientePage() {
               <Image src={paciente.foto_url} alt={paciente.nome} fill
                 className="rounded-full object-cover" />
             ) : (
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-700 font-bold text-base">
+ <div className="flex h-14 w-14 items-center justify-center rounded-full bg-hf-gold-pale text-hf-gold-dark font-bold text-base">
                 {iniciais(paciente.nome)}
               </div>
             )}
@@ -248,14 +248,14 @@ export default function FichaPacientePage() {
         <div className="grid grid-cols-2 gap-2 px-4 pb-4">
           <button
             onClick={() => router.push(`/pacientes/${id}/atendimento/novo`)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-white active:bg-blue-700 transition-colors"
+ className="flex items-center justify-center gap-2 rounded-xl btn-primary py-3 text-white transition-colors"
           >
             <Plus className="h-5 w-5" />
             <span className="text-sm font-semibold">Novo Atendimento</span>
           </button>
           <Link
             href={`/pacientes/${id}/orcamentos`}
-            className="flex items-center justify-center gap-2 rounded-xl bg-gray-100 py-3 text-gray-700 active:bg-gray-200 transition-colors"
+ className="btn-secondary flex items-center justify-center gap-2 rounded-xl py-3 transition-colors"
           >
             <ClipboardList className="h-5 w-5" />
             <span className="text-sm font-medium">Orçamento</span>
@@ -268,7 +268,7 @@ export default function FichaPacientePage() {
             <button key={key} onClick={() => irParaAba(key)}
               className={`flex-1 py-3 text-sm font-medium transition-colors border-b-2 ${
                 abaAtiva === key
-                  ? 'border-blue-600 text-blue-600'
+ ? 'border-hf-black text-hf-gold-dark'
                   : 'border-transparent text-gray-500'
               }`}
             >
@@ -304,7 +304,7 @@ export default function FichaPacientePage() {
         <div className="fixed inset-0 z-50 flex flex-col bg-black/40" onClick={() => setModalWpp(false)}>
           <div className="mt-auto bg-white rounded-t-3xl" onClick={e => e.stopPropagation()}>
             <div className="flex justify-center pt-3 pb-1">
-              <div className="w-10 h-1 rounded-full bg-gray-200" />
+ <div className="w-10 h-1 rounded-full bg-hf-200" />
             </div>
             <div className="px-4 pb-8 pt-2 space-y-4">
               <div className="flex items-center justify-between">
@@ -312,7 +312,7 @@ export default function FichaPacientePage() {
                   <p className="font-bold text-gray-900">{paciente?.nome}</p>
                   <p className="text-xs text-gray-400 mt-0.5">{paciente?.telefone}</p>
                 </div>
-                <button onClick={() => setModalWpp(false)} className="p-2 rounded-xl text-gray-400 active:bg-gray-100">
+ <button onClick={() => setModalWpp(false)} className="p-2 rounded-xl text-gray-400 active:bg-hf-100">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -374,7 +374,7 @@ function HistoricoAba({
         <FileText className="h-10 w-10 text-gray-200 mb-3" />
         <p className="text-sm text-gray-400">Nenhum atendimento registrado</p>
         <Link href={`/pacientes/${pacienteId}/atendimento/novo`}
-          className="mt-3 text-sm text-blue-600 font-medium"
+ className="mt-3 text-sm text-hf-gold-dark font-medium"
         >
           Registrar primeiro atendimento →
         </Link>

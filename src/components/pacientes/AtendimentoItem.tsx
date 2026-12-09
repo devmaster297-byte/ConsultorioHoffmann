@@ -27,7 +27,7 @@ export function AtendimentoItem({
       className="flex items-center gap-3 bg-white rounded-xl px-4 py-3.5 shadow-sm active:scale-[0.98] transition-transform"
     >
       {/* Indicador lateral */}
-      <div className="h-8 w-1 rounded-full bg-blue-200 flex-shrink-0" />
+ <div className="h-8 w-1 rounded-full bg-hf-gold-light flex-shrink-0" />
 
       {/* Conteúdo */}
       <div className="flex-1 min-w-0">

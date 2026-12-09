@@ -17,16 +17,16 @@ export default function InadimplentesPage() {
 
   if (carregando) {
     return (
-      <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
         <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-          <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
             <ArrowLeft className="h-5 w-5 text-gray-600" />
           </button>
           <h1 className="font-semibold text-gray-900">Saldo em Aberto</h1>
         </div>
         <div className="px-4 py-4 space-y-3">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-16 rounded-xl bg-gray-100 animate-pulse" />
+ <div key={i} className="h-16 rounded-xl bg-hf-100 animate-pulse" />
           ))}
         </div>
       </div>
@@ -34,10 +34,10 @@ export default function InadimplentesPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="flex-1 font-semibold text-gray-900">Saldo em Aberto</h1>
@@ -68,7 +68,7 @@ export default function InadimplentesPage() {
               <Link
                 key={inadimplente.paciente_id}
                 href={`/pacientes/${inadimplente.paciente_id}`}
-                className="flex items-center gap-3 bg-white rounded-2xl px-4 py-4 shadow-sm active:bg-gray-50 transition-colors"
+ className="flex items-center gap-3 bg-white rounded-2xl px-4 py-4 shadow-sm active:bg-hf-100 transition-colors"
               >
                 {/* Avatar */}
                 <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 font-semibold text-sm">

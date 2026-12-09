@@ -28,9 +28,9 @@ function CardMetrica({
 }) {
   const corConfig = {
     green: { bg: 'bg-emerald-50', text: 'text-emerald-700', icon: 'text-emerald-500' },
-    blue: { bg: 'bg-blue-50', text: 'text-blue-700', icon: 'text-blue-500' },
+ blue: { bg: 'bg-hf-info-bg', text: 'text-hf-info', icon: 'text-hf-info' },
     red: { bg: 'bg-red-50', text: 'text-red-700', icon: 'text-red-500' },
-    gray: { bg: 'bg-gray-100', text: 'text-gray-700', icon: 'text-gray-500' },
+ gray: { bg: 'bg-hf-100', text: 'text-gray-700', icon: 'text-gray-500' },
   }[cor]
 
   return (
@@ -39,7 +39,7 @@ function CardMetrica({
         <Icon className={`h-5 w-5 ${corConfig.icon}`} />
       </div>
       {carregando ? (
-        <div className="h-6 w-24 bg-gray-100 rounded animate-pulse mb-1" />
+ <div className="h-6 w-24 bg-hf-100 rounded animate-pulse mb-1" />
       ) : (
         <p className={`text-lg font-bold ${corConfig.text} leading-tight`}>
           {formatarMoeda(valor)}
@@ -74,20 +74,20 @@ export function FinanceiroPainel({
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={onMesAnterior}
-          className="p-2 rounded-full bg-gray-100 active:bg-gray-200 transition-colors"
+ className="p-2 rounded-full bg-hf-100 active:bg-hf-200 transition-colors"
         >
           ‹
         </button>
         <h2 className="text-sm font-semibold text-gray-700 capitalize">
           {labelMes(mes)}
           {eMesAtual && (
-            <span className="ml-2 text-xs font-normal text-blue-500">• Atual</span>
+ <span className="ml-2 text-xs font-normal text-hf-info">• Atual</span>
           )}
         </h2>
         <button
           onClick={onMesProximo}
           className={`p-2 rounded-full transition-colors ${
-            eMesAtual ? 'text-gray-300 cursor-default' : 'bg-gray-100 active:bg-gray-200'
+ eMesAtual ? 'text-gray-300 cursor-default' : 'bg-hf-100 active:bg-hf-200'
           }`}
           disabled={eMesAtual}
         >

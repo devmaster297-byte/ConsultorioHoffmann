@@ -59,9 +59,9 @@ export default function ComissaoPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="font-semibold text-gray-900">Modelo Financeiro</h1>
@@ -70,12 +70,12 @@ export default function ComissaoPage() {
       <div className="px-4 py-6 space-y-4">
 
         {/* Explicação */}
-        <div className="bg-blue-50 border border-blue-100 rounded-2xl px-4 py-4 space-y-2">
+ <div className="bg-hf-info-bg border border-hf-info/20 rounded-2xl px-4 py-4 space-y-2">
           <div className="flex gap-2">
-            <Info className="h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5" />
-            <p className="text-xs font-semibold text-blue-800">Como funciona</p>
+ <Info className="h-4 w-4 text-hf-info flex-shrink-0 mt-0.5" />
+ <p className="text-xs font-semibold text-hf-info">Como funciona</p>
           </div>
-          <p className="text-xs text-blue-700 leading-relaxed">
+ <p className="text-xs text-hf-info leading-relaxed">
             Sobre tudo que o <strong>Dr. Eduardo</strong> recebe: <strong>{r}%</strong> vai para a
             <strong> Drª Rosieli</strong> (uso do espaço) e <strong>{p}%</strong> vai para
             <strong> Patricia</strong> (comissão). Eduardo fica com os <strong>{eduardo.toFixed(1)}%</strong> restantes.
@@ -177,7 +177,7 @@ export default function ComissaoPage() {
           onClick={handleSalvar}
           disabled={r + p > 100 || salvando}
           className={`w-full flex items-center justify-center gap-2 rounded-2xl py-4 text-sm font-semibold transition-colors ${
-            salvo ? 'bg-emerald-500 text-white' : 'bg-blue-600 text-white active:bg-blue-700 disabled:opacity-50'
+ salvo ? 'bg-emerald-500 text-white' : 'btn-primary text-white disabled:opacity-50'
           }`}
         >
           <Save className="h-4 w-4" />

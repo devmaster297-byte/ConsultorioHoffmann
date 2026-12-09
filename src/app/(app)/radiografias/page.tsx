@@ -147,13 +147,13 @@ export default function RadiografiasGlobalPage() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-gray-50">
-      <div className="sticky top-0 z-10 bg-gray-50 px-4 pt-4 pb-3">
+ <div className="flex flex-col h-full bg-hf-cream">
+ <div className="sticky top-0 z-10 bg-hf-cream px-4 pt-4 pb-3">
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-xl font-bold text-gray-900">Raio-X</h1>
           <button
             onClick={() => setMostrarUploader(true)}
-            className="flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-md active:scale-95 transition-transform"
+ className="flex items-center gap-1.5 rounded-full btn-primary px-4 py-2 text-sm font-medium text-white shadow-md active:scale-95 transition-transform"
           >
             <Plus className="h-4 w-4" />
             Novo
@@ -166,7 +166,7 @@ export default function RadiografiasGlobalPage() {
             placeholder="Buscar por paciente ou anotação..."
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            className="w-full rounded-xl border-0 bg-white py-3 pl-9 pr-4 text-sm shadow-sm ring-1 ring-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+ className="w-full rounded-xl border-0 bg-white py-3 pl-9 pr-4 text-sm shadow-sm ring-1 ring-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-hf-gold"
           />
         </div>
       </div>
@@ -175,7 +175,7 @@ export default function RadiografiasGlobalPage() {
         {carregando ? (
           <div className="grid grid-cols-3 gap-1.5 mt-2">
             {[...Array(9)].map((_, i) => (
-              <div key={i} className="aspect-square rounded-xl bg-gray-200 animate-pulse" />
+ <div key={i} className="aspect-square rounded-xl bg-hf-200 animate-pulse" />
             ))}
           </div>
         ) : rxs.length === 0 ? (
@@ -247,7 +247,7 @@ export default function RadiografiasGlobalPage() {
             </p>
             <button
               onClick={() => setMostrarUploader(false)}
-              className="w-full rounded-xl bg-gray-100 py-3 text-sm font-bold text-gray-700 hover:bg-gray-200 transition-colors"
+ className="w-full rounded-xl bg-hf-100 py-3 text-sm font-bold text-gray-700 hover:bg-hf-200 transition-colors"
             >
               Entendi
             </button>

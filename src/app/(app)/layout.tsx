@@ -4,13 +4,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Users, History, Scan, DollarSign, Settings, Search, X } from 'lucide-react'
+import { Users, History, Scan, DollarSign, Settings, Search, X, CalendarDays } from 'lucide-react'
 import { supabase } from '@/lib/supabase-browser'
 import { useAuthStore } from '@/store/auth.store'
 import { useVencidosCount } from '@/lib/hooks/useVencidosCount'
 import { ReleaseNotesModal } from '@/components/shared/ReleaseNotesModal'
 
 const NAV = [
+  { href: '/agenda',       icon: CalendarDays, label: 'Agenda'    },
   { href: '/pacientes',     icon: Users,      label: 'Pacientes'  },
   { href: '/historico',     icon: History,    label: 'Histórico'  },
   { href: '/radiografias',  icon: Scan,       label: 'Raio-X'     },
@@ -61,7 +62,7 @@ function BuscaGlobal({ onFechar }: { onFechar: () => void }) {
           onChange={e => setQuery(e.target.value)}
           className="flex-1 text-base text-gray-900 placeholder-gray-400 outline-none"
         />
-        <button onClick={onFechar} className="p-1.5 rounded-full hover:bg-gray-100 flex-shrink-0">
+ <button onClick={onFechar} className="p-1.5 rounded-full hover:bg-hf-100 flex-shrink-0">
           <X className="h-5 w-5 text-gray-500" />
         </button>
       </div>
@@ -69,7 +70,7 @@ function BuscaGlobal({ onFechar }: { onFechar: () => void }) {
       <div className="flex-1 overflow-y-auto">
         {buscando && (
           <div className="flex items-center justify-center py-12">
-            <div className="h-6 w-6 rounded-full border-2 border-gray-300 border-t-blue-500 animate-spin" />
+ <div className="h-6 w-6 rounded-full border-2 border-gray-300 border-t-hf-gold animate-spin" />
           </div>
         )}
 
@@ -90,18 +91,18 @@ function BuscaGlobal({ onFechar }: { onFechar: () => void }) {
               <button
                 key={p.id}
                 onClick={() => irParaPaciente(p.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 active:bg-gray-100 ${
+ className={`w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-hf-100 active:bg-hf-100 ${
                   i < resultados.length - 1 ? 'border-b border-gray-50' : ''
                 }`}
               >
-                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-sm font-bold text-blue-700 flex-shrink-0">
+ <div className="h-10 w-10 rounded-full bg-hf-gold-pale flex items-center justify-center text-sm font-bold text-hf-gold-dark flex-shrink-0">
                   {p.nome.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900">{p.nome}</p>
                   {p.telefone && <p className="text-xs text-gray-400 mt-0.5">{p.telefone}</p>}
                 </div>
-                <span className="text-xs text-blue-600 font-medium flex-shrink-0">Ver ficha →</span>
+ <span className="text-xs text-hf-gold-dark font-medium flex-shrink-0">Ver ficha →</span>
               </button>
             ))}
           </div>
@@ -144,7 +145,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         <button
           onClick={() => setBuscaAberta(true)}
-          className="flex items-center gap-2 bg-gray-100 rounded-full px-3.5 py-2 hover:bg-gray-200 active:bg-gray-200 transition-colors"
+ className="flex items-center gap-2 bg-hf-100 rounded-full px-3.5 py-2 hover:bg-hf-200 active:bg-hf-200 transition-colors"
         >
           <Search className="h-4 w-4 text-gray-500" />
           <span className="text-xs text-gray-400">Buscar paciente</span>

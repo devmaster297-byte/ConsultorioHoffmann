@@ -7,7 +7,7 @@ import { ParcelaComLancamento } from '@/lib/hooks/useFinanceiro'
 import { formatarData, formatarMoeda } from '@/lib/utils'
 
 const STATUS_CONFIG = {
-  pendente: { label: 'Pendente', className: 'text-blue-600 bg-blue-50' },
+ pendente: { label: 'Pendente', className: 'text-hf-gold-dark bg-hf-gold-pale' },
   pago: { label: 'Pago', className: 'text-emerald-600 bg-emerald-50' },
   pago_parcial: { label: 'Parcial', className: 'text-amber-600 bg-amber-50' },
   vencido: { label: 'Vencido', className: 'text-red-600 bg-red-50' },
@@ -50,7 +50,7 @@ export function ParcelaItem({
     <div
       className={`flex items-center gap-3 bg-white rounded-xl px-4 py-3.5 shadow-sm transition-all
         ${modoSelecao ? 'cursor-pointer active:scale-[0.99]' : ''}
-        ${selecionado ? 'ring-2 ring-blue-500' : ''}
+ ${selecionado ? 'ring-2 ring-hf-gold' : ''}
       `}
       onClick={() => {
         if (modoSelecao && onSelecionar) onSelecionar(parcela.id)
@@ -61,7 +61,7 @@ export function ParcelaItem({
       {modoSelecao && (
         <div
           className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-            selecionado ? 'border-blue-600 bg-blue-600' : 'border-gray-300'
+ selecionado ? 'border-hf-black bg-hf-black' : 'border-gray-300'
           }`}
         >
           {selecionado && <Check className="h-3 w-3 text-white" />}

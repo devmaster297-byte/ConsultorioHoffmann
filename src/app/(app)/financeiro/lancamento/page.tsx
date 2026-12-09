@@ -167,10 +167,10 @@ function LancamentoContent() {
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="font-semibold text-gray-900">{orcamentoIdParam ? "Cobrança do Orçamento" : "Novo Lançamento"}</h1>
@@ -178,7 +178,7 @@ function LancamentoContent() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex-1 px-4 py-5 space-y-4">
         {/* Tipo: receita / despesa */}
-        <div className="grid grid-cols-2 gap-2 bg-gray-100 rounded-2xl p-1">
+ <div className="grid grid-cols-2 gap-2 bg-hf-100 rounded-2xl p-1">
           {(['receita', 'despesa'] as const).map((t) => (
             <button
               key={t}
@@ -230,7 +230,7 @@ function LancamentoContent() {
                         setMostrarBusca(true)
                       }}
                       onFocus={() => setMostrarBusca(true)}
-                      className="w-full rounded-xl border border-gray-200 pl-9 pr-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 pl-9 pr-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
                     />
                   </div>
                   {mostrarBusca && sugestoes.length > 0 && (
@@ -244,7 +244,7 @@ function LancamentoContent() {
                             setBuscaPaciente('')
                             setMostrarBusca(false)
                           }}
-                          className="flex w-full items-center gap-3 px-4 py-3 text-sm text-left hover:bg-gray-50 border-b border-gray-50 last:border-0"
+ className="flex w-full items-center gap-3 px-4 py-3 text-sm text-left hover:bg-hf-100 border-b border-gray-50 last:border-0"
                         >
                           <UserRound className="h-4 w-4 text-gray-300 flex-shrink-0" />
                           {p.nome}
@@ -264,7 +264,7 @@ function LancamentoContent() {
               {...register('descricao')}
               type="text"
               placeholder={tipo === 'receita' ? 'Tratamento, consulta...' : 'Aluguel, material...'}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
             {errors.descricao && (
               <p className="mt-1 text-xs text-red-500">{errors.descricao.message}</p>
@@ -284,7 +284,7 @@ function LancamentoContent() {
                 step="0.01"
                 min="0.01"
                 placeholder="0,00"
-                className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
               />
             </div>
             {errors.valor_total && (
@@ -316,8 +316,8 @@ function LancamentoContent() {
                       onClick={() => field.onChange(n)}
                       className={`flex-shrink-0 h-10 w-10 rounded-xl text-sm font-medium transition-colors ${
                         field.value === n
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-100 text-gray-600 active:bg-gray-200'
+ ? 'bg-hf-black text-white'
+ : 'bg-hf-100 text-gray-600 active:bg-hf-200'
                       }`}
                     >
                       {n}x
@@ -336,7 +336,7 @@ function LancamentoContent() {
             <input
               {...register('primeiro_vencimento')}
               type="date"
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
             />
           </div>
 
@@ -372,7 +372,7 @@ function LancamentoContent() {
           <button
             type="submit"
             disabled={salvando}
-            className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60 active:bg-blue-700 transition-colors"
+ className="w-full rounded-2xl btn-primary py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60 transition-colors"
           >
             {salvando ? 'Salvando...' : 'Salvar Lançamento'}
           </button>
@@ -385,7 +385,7 @@ export default function LancamentoPage() {
   return (
     <Suspense fallback={
       <div className="flex items-center justify-center h-full">
-        <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+ <div className="h-8 w-8 rounded-full border-2 border-hf-gold border-t-transparent animate-spin" />
       </div>
     }>
       <LancamentoContent />

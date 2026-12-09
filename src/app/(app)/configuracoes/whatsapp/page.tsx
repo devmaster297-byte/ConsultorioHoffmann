@@ -181,10 +181,10 @@ export default function WhatsAppConfigPage() {
   const mostrarQr   = configSalva  // só mostra seção de QR quando há config salva
 
   return (
-    <div className="min-h-full bg-gray-50">
+ <div className="min-h-full bg-hf-cream">
       {/* Header */}
       <div className="bg-white border-b border-gray-100 px-4 pt-12 pb-4 flex items-center gap-3">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-xl hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-xl hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>
@@ -196,11 +196,11 @@ export default function WhatsAppConfigPage() {
       <div className="px-4 py-5 space-y-4">
 
         {/* Info */}
-        <div className="bg-blue-50 rounded-2xl p-4 flex gap-3">
-          <HelpCircle className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+ <div className="bg-hf-info-bg rounded-2xl p-4 flex gap-3">
+ <HelpCircle className="h-5 w-5 text-hf-info flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-blue-800">Como funciona</p>
-            <p className="text-xs text-blue-700 leading-relaxed">
+ <p className="text-sm font-semibold text-hf-info">Como funciona</p>
+ <p className="text-xs text-hf-info leading-relaxed">
               Preencha os dados da Evolution API, salve, e use o botão
               <strong> Conectar WhatsApp</strong> para escanear o QR code com o
               celular da clínica. Quando o WhatsApp desconectar, basta gerar
@@ -262,7 +262,7 @@ export default function WhatsAppConfigPage() {
           <button
             onClick={testar}
             disabled={testando || !configSalva}
-            className="flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold border-2 border-gray-200 text-gray-600 bg-white active:bg-gray-50 disabled:opacity-40"
+ className="flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold border-2 border-gray-200 text-gray-600 bg-white active:bg-hf-100 disabled:opacity-40"
           >
             {testando ? (
               <span className="h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
@@ -282,7 +282,7 @@ export default function WhatsAppConfigPage() {
             className={`flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold transition-colors disabled:opacity-40 ${
               salvo
                 ? 'bg-emerald-500 text-white'
-                : 'bg-blue-600 text-white active:bg-blue-700'
+ : 'btn-primary text-white'
             }`}
           >
             <Save className="h-4 w-4" />
@@ -365,7 +365,7 @@ export default function WhatsAppConfigPage() {
 
                   {/* Barra de expiração + polling */}
                   <div className="w-full space-y-2">
-                    <div className="h-1 w-full bg-gray-100 rounded-full overflow-hidden">
+ <div className="h-1 w-full bg-hf-100 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-green-500 rounded-full"
                         style={{

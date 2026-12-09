@@ -30,7 +30,7 @@ export function PacienteCard({ paciente, status }: Props) {
             className="rounded-full object-cover"
           />
         ) : (
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">
+ <div className="flex h-12 w-12 items-center justify-center rounded-full bg-hf-gold-pale text-hf-gold-dark font-semibold text-sm">
             {iniciais(paciente.nome)}
           </div>
         )}

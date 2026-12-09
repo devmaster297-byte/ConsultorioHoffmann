@@ -38,7 +38,7 @@ export function MenuInferior() {
             href={href}
             className={cn(
               'flex flex-1 flex-col items-center justify-center gap-1 py-3 transition-colors',
-              ativo ? 'text-blue-600' : 'text-gray-400 active:text-gray-600'
+ ativo ? 'text-hf-gold' : 'text-gray-400 active:text-gray-600'
             )}
           >
             <Icon className={cn('h-6 w-6', ativo && 'stroke-[2.5]')} />

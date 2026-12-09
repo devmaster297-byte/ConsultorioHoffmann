@@ -15,15 +15,15 @@ export default function HistoricoPacientePage() {
   const { atendimentos, carregando } = useAtendimentos(pacienteId, clinicaId ?? '')
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="flex-1 font-semibold text-gray-900">Histórico</h1>
         <Link
           href={`/pacientes/${pacienteId}/atendimento/novo`}
-          className="flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+ className="flex items-center gap-1.5 rounded-full btn-primary px-4 py-2 text-sm font-medium text-white"
         >
           <Plus className="h-4 w-4" />
           Novo
@@ -34,7 +34,7 @@ export default function HistoricoPacientePage() {
         {carregando ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-24 rounded-xl bg-gray-100 animate-pulse" />
+ <div key={i} className="h-24 rounded-xl bg-hf-100 animate-pulse" />
             ))}
           </div>
         ) : atendimentos.length === 0 ? (
@@ -42,7 +42,7 @@ export default function HistoricoPacientePage() {
             <p className="text-sm text-gray-400">Nenhum atendimento registrado</p>
             <Link
               href={`/pacientes/${pacienteId}/atendimento/novo`}
-              className="mt-3 text-sm text-blue-600 font-medium"
+ className="mt-3 text-sm text-hf-gold-dark font-medium"
             >
               Registrar primeiro atendimento →
             </Link>

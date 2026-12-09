@@ -91,11 +91,11 @@ export function FotoUploader({ clinicaId, pacienteId, fotoAtual, onAtualizar }: 
           <img
             src={previewUrl}
             alt="Foto do paciente"
-            className="h-20 w-20 rounded-full object-cover ring-2 ring-offset-2 ring-blue-200 group-active:ring-blue-400 transition-all"
+ className="h-20 w-20 rounded-full object-cover ring-2 ring-offset-2 ring-hf-gold-light group-active:ring-hf-gold transition-all"
           />
         ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 ring-2 ring-offset-2 ring-blue-200 group-active:ring-blue-400 transition-all">
-            <User className="h-8 w-8 text-blue-400" />
+ <div className="flex h-20 w-20 items-center justify-center rounded-full bg-hf-gold-pale ring-2 ring-offset-2 ring-hf-gold-light group-active:ring-hf-gold transition-all">
+ <User className="h-8 w-8 text-hf-gold" />
           </div>
         )}
 
@@ -107,12 +107,12 @@ export function FotoUploader({ clinicaId, pacienteId, fotoAtual, onAtualizar }: 
         )}
 
         {/* Badge de câmera */}
-        <div className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 border-2 border-white shadow-sm">
+ <div className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-hf-black border-2 border-white shadow-sm">
           <Camera className="h-3.5 w-3.5 text-white" />
         </div>
       </button>
 
-      <span className="text-xs text-blue-600 font-medium">
+ <span className="text-xs text-hf-gold-dark font-medium">
         {previewUrl ? 'Trocar foto' : 'Adicionar foto'}
       </span>
 

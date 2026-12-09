@@ -118,9 +118,9 @@ export default function HistoricoPage() {
   }, {})
 
   return (
-    <div className="flex flex-col h-full bg-gray-50">
+ <div className="flex flex-col h-full bg-hf-cream">
       {/* Header com busca */}
-      <div className="sticky top-0 z-10 bg-gray-50 px-4 pt-4 pb-3">
+ <div className="sticky top-0 z-10 bg-hf-cream px-4 pt-4 pb-3">
         <h1 className="text-xl font-bold text-gray-900 mb-3">Histórico</h1>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -129,10 +129,10 @@ export default function HistoricoPage() {
             placeholder="Buscar por paciente ou procedimento..."
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            className="w-full rounded-xl border-0 bg-white py-3 pl-9 pr-4 text-sm shadow-sm ring-1 ring-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+ className="w-full rounded-xl border-0 bg-white py-3 pl-9 pr-4 text-sm shadow-sm ring-1 ring-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-hf-gold"
           />
           {buscando && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+ <div className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-hf-gold border-t-transparent animate-spin" />
           )}
         </div>
       </div>
@@ -142,7 +142,7 @@ export default function HistoricoPage() {
         {carregando ? (
           <div className="space-y-3 mt-2">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-20 rounded-xl bg-gray-100 animate-pulse" />
+ <div key={i} className="h-20 rounded-xl bg-hf-100 animate-pulse" />
             ))}
           </div>
         ) : atendimentos.length === 0 ? (

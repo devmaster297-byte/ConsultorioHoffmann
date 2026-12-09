@@ -96,7 +96,7 @@ export default function DetalheAtendimentoPage() {
   if (carregando) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+ <div className="h-8 w-8 rounded-full border-2 border-hf-gold border-t-transparent animate-spin" />
       </div>
     )
   }
@@ -104,10 +104,10 @@ export default function DetalheAtendimentoPage() {
   if (!dados) return null
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-        <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-gray-100">
+ <button onClick={() => router.back()} className="p-2 -ml-2 rounded-full hover:bg-hf-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <h1 className="flex-1 font-semibold text-gray-900 truncate">
@@ -115,7 +115,7 @@ export default function DetalheAtendimentoPage() {
         </h1>
         <Link
           href={`/pacientes/${pacienteId}/atendimento/${atendimentoId}/editar`}
-          className="p-2 rounded-full hover:bg-gray-100"
+ className="p-2 rounded-full hover:bg-hf-100"
         >
           <Edit2 className="h-4 w-4 text-gray-500" />
         </Link>
@@ -158,7 +158,7 @@ export default function DetalheAtendimentoPage() {
         {/* Raio-X */}
         <Link
           href={`/pacientes/${pacienteId}/radiografias?atendimento=${atendimentoId}`}
-          className="flex items-center gap-3 bg-white rounded-xl p-4 shadow-sm active:bg-gray-50"
+ className="flex items-center gap-3 bg-white rounded-xl p-4 shadow-sm active:bg-hf-100"
         >
           <div className="h-10 w-10 rounded-full bg-indigo-50 flex items-center justify-center flex-shrink-0">
             <Scan className="h-5 w-5 text-indigo-500" />
@@ -179,7 +179,7 @@ export default function DetalheAtendimentoPage() {
         {/* Editar atalho */}
         <Link
           href={`/pacientes/${pacienteId}/atendimento/${atendimentoId}/editar`}
-          className="flex items-center justify-center gap-2 w-full bg-white rounded-xl p-4 shadow-sm text-sm font-medium text-blue-600 active:bg-blue-50 border border-blue-100"
+ className="flex items-center justify-center gap-2 w-full bg-white rounded-xl p-4 shadow-sm text-sm font-medium text-hf-gold-dark active:bg-hf-gold-pale border border-hf-gold-pale"
         >
           <Edit2 className="h-4 w-4" />
           Editar atendimento
@@ -203,7 +203,7 @@ export default function DetalheAtendimentoPage() {
             </button>
             <button
               onClick={() => setConfirmandoExclusao(false)}
-              className="w-full rounded-xl bg-gray-100 py-3.5 text-sm font-medium text-gray-700"
+ className="w-full rounded-xl bg-hf-100 py-3.5 text-sm font-medium text-gray-700"
             >
               Cancelar
             </button>

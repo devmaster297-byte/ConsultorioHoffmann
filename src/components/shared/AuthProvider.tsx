@@ -99,6 +99,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       montado = false
+      // Sem isto, o StrictMode (ligado por padrao no App Router, so em dev)
+      // monta, desmonta e remonta o componente — e a segunda montagem
+      // caia no 'iniciado' e voltava sem criar o timeout nem a inscricao
+      // do Supabase. Resultado: tela de abertura infinita em 'npm run dev'.
+      // Em producao nao acontecia, porque o StrictMode nao roda la.
+      iniciado.current = false
       clearTimeout(timeout)
       subscription.unsubscribe()
     }
@@ -110,7 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (carregando) return
     const rotaPublica = ROTAS_PUBLICAS.some((r) => pathname.startsWith(r))
     if (!usuario && !rotaPublica) router.replace('/login')
-    if (usuario && pathname === '/login') router.replace('/pacientes')
+    if (usuario && pathname === '/login') router.replace('/agenda')
   }, [pathname, usuario, carregando, router])
 
   if (carregando) {

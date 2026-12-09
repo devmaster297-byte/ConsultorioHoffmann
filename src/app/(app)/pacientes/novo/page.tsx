@@ -72,12 +72,12 @@ export default function NovoPacientePage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-gray-50">
+ <div className="flex flex-col min-h-full bg-hf-cream">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
         <button
           onClick={() => router.back()}
-          className="p-2 -ml-2 rounded-full hover:bg-gray-100 active:bg-gray-200"
+ className="p-2 -ml-2 rounded-full hover:bg-hf-100 active:bg-hf-200"
         >
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
@@ -112,7 +112,7 @@ export default function NovoPacientePage() {
               type="text"
               placeholder="Maria Silva"
               autoFocus
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
             {errors.nome && (
               <p className="mt-1 text-xs text-red-500">{errors.nome.message}</p>
@@ -129,7 +129,7 @@ export default function NovoPacientePage() {
               })}
               type="tel"
               placeholder="(27) 99999-9999"
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
             />
           </div>
         </div>
@@ -138,7 +138,7 @@ export default function NovoPacientePage() {
         <button
           type="button"
           onClick={() => setMostrarCamposExtras(!mostrarCamposExtras)}
-          className="w-full mt-4 py-3 text-sm text-blue-600 font-medium"
+ className="w-full mt-4 py-3 text-sm text-hf-gold-dark font-medium"
         >
           {mostrarCamposExtras ? '− Menos detalhes' : '+ Adicionar mais detalhes'}
         </button>
@@ -158,7 +158,7 @@ export default function NovoPacientePage() {
                 type="text"
                 placeholder="000.000.000-00"
                 maxLength={14}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
               />
             </div>
 
@@ -169,7 +169,7 @@ export default function NovoPacientePage() {
               <input
                 {...register('data_nascimento')}
                 type="date"
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
               />
             </div>
 
@@ -179,7 +179,7 @@ export default function NovoPacientePage() {
                 {...register('endereco')}
                 type="text"
                 placeholder="Rua, número, bairro, cidade..."
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20"
               />
             </div>
 
@@ -189,7 +189,7 @@ export default function NovoPacientePage() {
                 {...register('alergias')}
                 placeholder="Ex: Dipirona, Penicilina, látex..."
                 rows={2}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20 resize-none"
               />
             </div>
 
@@ -201,7 +201,7 @@ export default function NovoPacientePage() {
                 {...register('observacoes')}
                 placeholder="Alergia a anestésico, convênio, etc."
                 rows={3}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none focus:ring-2 focus:ring-hf-gold/20 resize-none"
               />
             </div>
           </div>
@@ -217,7 +217,7 @@ export default function NovoPacientePage() {
           <button
             type="submit"
             disabled={salvando}
-            className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60 active:bg-blue-700 transition-colors"
+ className="w-full rounded-2xl btn-primary py-4 text-sm font-semibold text-white shadow-sm disabled:opacity-60 transition-colors"
           >
             {salvando ? 'Salvando...' : 'Salvar Paciente'}
           </button>

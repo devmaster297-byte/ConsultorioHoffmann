@@ -43,7 +43,7 @@ export function RxGaleria({
     return (
       <div className="grid grid-cols-3 gap-1.5">
         {[...Array(6)].map((_, i) => (
-          <div key={i} className="aspect-square rounded-xl bg-gray-100 animate-pulse" />
+ <div key={i} className="aspect-square rounded-xl bg-hf-100 animate-pulse" />
         ))}
       </div>
     )
@@ -57,7 +57,7 @@ export function RxGaleria({
         <p className="text-sm text-gray-400 mt-1">Toque em + para adicionar</p>
         <button
           onClick={onAdicionarClick}
-          className="mt-4 flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white"
+ className="mt-4 flex items-center gap-2 rounded-full btn-primary px-5 py-2.5 text-sm font-medium text-white"
         >
           <Plus className="h-4 w-4" />
           Adicionar raio-x
@@ -74,8 +74,8 @@ export function RxGaleria({
           onClick={() => setMostrarFiltros(!mostrarFiltros)}
           className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
             filtroTipo !== 'todos'
-              ? 'bg-blue-100 text-blue-700'
-              : 'bg-gray-100 text-gray-600'
+ ? 'bg-hf-gold-pale text-hf-gold-dark'
+ : 'bg-hf-100 text-gray-600'
           }`}
         >
           <Filter className="h-3.5 w-3.5" />
@@ -96,8 +96,8 @@ export function RxGaleria({
               onClick={() => { setFiltroTipo(tipo); setMostrarFiltros(false) }}
               className={`flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                 filtroTipo === tipo
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-600 active:bg-gray-200'
+ ? 'bg-hf-black text-white'
+ : 'bg-hf-100 text-gray-600 active:bg-hf-200'
               }`}
             >
               {tipo === 'todos' ? 'Todos' : TIPO_LABEL[tipo]}
@@ -139,7 +139,7 @@ export function RxGaleria({
 
             {/* Indicador de anotação */}
             {rx.anotacao && (
-              <div className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-blue-400" />
+ <div className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-hf-gold" />
             )}
           </button>
         ))}

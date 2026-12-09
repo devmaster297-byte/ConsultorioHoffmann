@@ -97,19 +97,19 @@ export function RxUploader({ onFechar, onUpload, atendimentoId }: Props) {
       <div className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-white pb-safe">
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
-          <div className="h-1 w-10 rounded-full bg-gray-200" />
+ <div className="h-1 w-10 rounded-full bg-hf-200" />
         </div>
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3">
           {etapa === 'preview' ? (
-            <button onClick={voltarParaEscolha} className="text-sm text-blue-600 font-medium">
+ <button onClick={voltarParaEscolha} className="text-sm text-hf-gold-dark font-medium">
               ← Trocar imagem
             </button>
           ) : (
             <h2 className="font-semibold text-gray-900">Adicionar Raio-X</h2>
           )}
-          <button onClick={onFechar} className="p-1 rounded-full hover:bg-gray-100">
+ <button onClick={onFechar} className="p-1 rounded-full hover:bg-hf-100">
             <X className="h-5 w-5 text-gray-400" />
           </button>
         </div>
@@ -136,22 +136,22 @@ export function RxUploader({ onFechar, onUpload, atendimentoId }: Props) {
           <div className="px-4 pb-6 space-y-3">
             <button
               onClick={() => inputCameraRef.current?.click()}
-              className="flex w-full items-center gap-4 rounded-2xl bg-blue-600 px-5 py-4 text-white active:bg-blue-700 transition-colors"
+ className="flex w-full items-center gap-4 rounded-2xl btn-primary px-5 py-4 text-white transition-colors"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20">
                 <Camera className="h-5 w-5" />
               </div>
               <div className="text-left">
                 <p className="font-semibold">Usar câmera</p>
-                <p className="text-xs text-blue-100">Fotografar agora</p>
+ <p className="text-xs text-hf-gold-light">Fotografar agora</p>
               </div>
             </button>
 
             <button
               onClick={() => inputGaleriaRef.current?.click()}
-              className="flex w-full items-center gap-4 rounded-2xl bg-gray-100 px-5 py-4 text-gray-800 active:bg-gray-200 transition-colors"
+ className="btn-secondary flex w-full items-center gap-4 rounded-2xl px-5 py-4 transition-colors"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-200">
+ <div className="flex h-10 w-10 items-center justify-center rounded-full bg-hf-200">
                 <ImagePlus className="h-5 w-5 text-gray-600" />
               </div>
               <div className="text-left">
@@ -183,7 +183,7 @@ export function RxUploader({ onFechar, onUpload, atendimentoId }: Props) {
                   <select
                     value={tipo}
                     onChange={(e) => setTipo(e.target.value as typeof tipo)}
-                    className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none bg-white"
+ className="w-full appearance-none rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none bg-white"
                   >
                     <option value="periapical">Periapical</option>
                     <option value="panoramico">Panorâmico</option>
@@ -202,7 +202,7 @@ export function RxUploader({ onFechar, onUpload, atendimentoId }: Props) {
                   type="date"
                   value={dataExame}
                   onChange={(e) => setDataExame(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none"
                 />
               </div>
 
@@ -216,7 +216,7 @@ export function RxUploader({ onFechar, onUpload, atendimentoId }: Props) {
                   onChange={(e) => setAnotacao(e.target.value)}
                   placeholder="Ex: Dente 16, periapical c/ lesão..."
                   rows={2}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none resize-none"
+ className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-hf-gold focus:outline-none resize-none"
                 />
               </div>
             </div>
@@ -228,7 +228,7 @@ export function RxUploader({ onFechar, onUpload, atendimentoId }: Props) {
             <button
               onClick={handleEnviar}
               disabled={enviando}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 py-4 text-sm font-semibold text-white disabled:opacity-60 active:bg-blue-700 transition-colors"
+ className="flex w-full items-center justify-center gap-2 rounded-2xl btn-primary py-4 text-sm font-semibold text-white disabled:opacity-60 transition-colors"
             >
               <Upload className="h-4 w-4" />
               {enviando ? 'Enviando...' : 'Salvar Raio-X'}
